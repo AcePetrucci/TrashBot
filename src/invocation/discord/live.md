@@ -22,3 +22,5 @@ The only dfx code. Everything outside `src/invocation/discord/` talks to Discord
   undocumented and not in dfx, so it is a raw `HttpClient` call with the bot token, answered as
   `{ refreshed_urls: [{ original, refreshed }] }`. A failure or no answer within 2 seconds sends the
   stored link and logs a warning with the error tag only (the URLs are Custom Command text).
+- **A file post** (the weekly dump) goes through dfx's `withFiles`: the JSON body becomes the
+  multipart `payload_json` and the file `files[0]`. The dump post has no text and no embed.

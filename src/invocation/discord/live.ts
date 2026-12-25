@@ -63,6 +63,14 @@ export const configLayer = (config: AppConfig["Service"]) =>
     },
   });
 
+const withFile = (rest: DiscordREST["Service"], message: Message) => {
+  if (message.file === undefined) {
+    return <A, E, R>(self: Effect.Effect<A, E, R>) => self;
+  }
+
+  return rest.withFiles([new File([message.file.content], message.file.name)]);
+};
+
 export const DiscordApiLive = Layer.effect(
   DiscordApi,
   Effect.gen(function* () {
@@ -83,7 +91,11 @@ export const DiscordApiLive = Layer.effect(
       post: (channelId, message) =>
         rest
           .createMessage(channelId, messagePayload(message))
-          .pipe(Effect.asVoid, Effect.mapError(discordError("createMessage"))),
+          .pipe(
+            withFile(rest, message),
+            Effect.asVoid,
+            Effect.mapError(discordError("createMessage")),
+          ),
       lastMessage: (channelId) =>
         rest.listMessages(channelId, { limit: 1 }).pipe(
           Effect.map((messages) =>

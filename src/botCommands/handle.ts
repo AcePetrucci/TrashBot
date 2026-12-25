@@ -4,6 +4,7 @@ import {
   addUsageReply as addCommandUsageReply,
   deleteUsageReply as deleteCommandUsageReply,
 } from "../customCommands/replies.ts";
+import { showHelp } from "../help/help.ts";
 import type { BotCommand } from "../invocation/BotCommand.ts";
 import { expected } from "../invocation/expected.ts";
 import { type Bot, Invocation } from "../invocation/Invocation.ts";
@@ -63,6 +64,8 @@ export const handle = Effect.fn("handle")(function* (command: BotCommand) {
       return yield* addCommand(command.name, command.text);
     case "CommandDelete":
       return yield* deleteCommand(command.name);
+    case "Help":
+      return yield* showHelp();
     case "Usage":
       return yield* usage(command.of);
   }

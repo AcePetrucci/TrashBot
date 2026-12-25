@@ -13,3 +13,6 @@ else, so normal chat that starts with `!` gets no reply and no log line.
   usage text, while an unknown `!word` gets no reply.
 - **A Quote Number is at most 15 digits.** A longer digit string is a search; no Server has that
   many Quotes.
+- **`-h` is checked after the Bot Command name and before its parser,** as the exact first token
+  of the rest, with case: `!quote -h` and `!addquote -h - @Ann` show the help, `!quote -hello`
+  and `!quote -H` are searches, and a Custom Command (`!dance -h`) gets `-h` as its value.

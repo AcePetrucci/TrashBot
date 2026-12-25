@@ -13,6 +13,7 @@ export type BotCommand =
     }
   | { readonly _tag: "CommandAdd"; readonly name: string; readonly text: string }
   | { readonly _tag: "CommandDelete"; readonly name: string }
+  | { readonly _tag: "Help" }
   | {
       readonly _tag: "Usage";
       readonly of: "QuoteAdd" | "QuoteDelete" | "CommandAdd" | "CommandDelete";
@@ -28,6 +29,7 @@ const names: Record<Exclude<BotCommand["_tag"], "Usage">, string> = {
   CommandRun: "command.run",
   CommandAdd: "command.add",
   CommandDelete: "command.delete",
+  Help: "help",
 };
 
 export const botCommandName = (command: BotCommand) => {

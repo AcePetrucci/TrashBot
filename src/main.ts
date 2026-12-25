@@ -2,6 +2,7 @@ import { NodeRuntime } from "@effect/platform-node";
 import { DiscordREST } from "dfx";
 import { Deferred, Effect, Layer, Logger, References } from "effect";
 import { Alert } from "./alert/Alert.ts";
+import { catchUp, weekly } from "./backup/backup.ts";
 import { handle, isInvocation } from "./botCommands/handle.ts";
 import { AppConfig } from "./config/AppConfig.ts";
 import { BotUser } from "./invocation/Invocation.ts";
@@ -13,7 +14,7 @@ import {
   register,
   restLayer,
 } from "./invocation/discord/live.ts";
-import { describeError } from "./alert/describeError.ts";
+import { alertOnFailure } from "./alert/alertOnFailure.ts";
 import { runInvocation } from "./invocation/run.ts";
 import { CustomCommands } from "./persistence/CustomCommands.ts";
 import * as Database from "./persistence/Database.ts";
@@ -23,23 +24,7 @@ import { awaitReady, preflight } from "./startup/Refusal.ts";
 import { refuse } from "./startup/refuse.ts";
 
 const registerSlashCommands = (applicationId: string) =>
-  register(applicationId).pipe(
-    Effect.catch((error) =>
-      Effect.gen(function* () {
-        const alert = yield* Alert;
-        const described = describeError(error);
-
-        yield* Effect.logError("Slash registration failed").pipe(
-          Effect.annotateLogs({ error: described.tag }),
-        );
-        yield* alert.alert({
-          key: `registration:${described.tag}`,
-          errorTag: described.tag,
-          errorMessage: described.message,
-        });
-      }),
-    ),
-  );
+  register(applicationId).pipe(alertOnFailure("registration"));
 
 const connected = (applicationId: string) =>
   Effect.gen(function* () {
@@ -51,6 +36,8 @@ const connected = (applicationId: string) =>
       yield* registerSlashCommands(applicationId).pipe(Effect.forkScoped);
       yield* awaitReady(ready).pipe(refuse("refusal:ready"));
       yield* Effect.logInfo("started");
+      yield* weekly.pipe(Effect.forkScoped);
+      yield* catchUp.pipe(Effect.forkScoped);
 
       return yield* Effect.never;
     }).pipe(

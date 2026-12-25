@@ -171,6 +171,10 @@ const slashCommand = (name: string, subcommand: string, values: Values) => {
     return customCommand(subcommand, values);
   }
 
+  if (name === "trash") {
+    return { _tag: "Help" } satisfies BotCommand;
+  }
+
   return null;
 };
 

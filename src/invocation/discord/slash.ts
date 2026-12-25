@@ -139,4 +139,5 @@ export const definitions = [
       },
     ],
   },
+  { name: "trash", description: "Show TrashBot help", contexts: [GUILD] },
 ] as const;

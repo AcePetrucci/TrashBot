@@ -8,6 +8,7 @@ import type { BotCommand } from "./BotCommand.ts";
 import {
   BotUser,
   DiscordApi,
+  DiscordError,
   type InvocationKind,
   type LastMessage,
   type Member,
@@ -42,6 +43,7 @@ export class TestDiscord extends Context.Service<
     readonly posts: Ref.Ref<ReadonlyArray<Post>>;
     readonly members: Ref.Ref<Record<string, Member>>;
     readonly lastMessages: Ref.Ref<Record<string, LastMessage>>;
+    readonly failingChannels: Ref.Ref<ReadonlySet<string>>;
   }
 >()("trashbot/invocation/testing/TestDiscord") {}
 
@@ -55,6 +57,7 @@ const testDiscord = Layer.effect(
       posts: yield* Ref.make<ReadonlyArray<Post>>([]),
       members: yield* Ref.make<Record<string, Member>>({}),
       lastMessages: yield* Ref.make<Record<string, LastMessage>>({}),
+      failingChannels: yield* Ref.make<ReadonlySet<string>>(new Set()),
     });
   }),
 );
@@ -68,7 +71,17 @@ const discordApi = Layer.effect(
       member: (_serverId, userId) =>
         Ref.get(test.members).pipe(Effect.map((members) => Option.fromNullishOr(members[userId]))),
       post: (channelId, message) =>
-        Ref.update(test.posts, (posts) => [...posts, { channelId, message }]),
+        Effect.gen(function* () {
+          if ((yield* Ref.get(test.failingChannels)).has(channelId)) {
+            return yield* new DiscordError({
+              operation: "createMessage",
+              status: 403,
+              code: 50013,
+            });
+          }
+
+          yield* Ref.update(test.posts, (posts) => [...posts, { channelId, message }]);
+        }),
       lastMessage: (channelId) =>
         Ref.get(test.lastMessages).pipe(
           Effect.map((messages) => Option.fromNullishOr(messages[channelId])),

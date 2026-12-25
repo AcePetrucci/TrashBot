@@ -118,7 +118,10 @@ const parsers = new Map<string, (argument: string) => BotCommand>([
   ["addcommand", parseAddCommand],
   ["dcommand", parseDeleteCommand],
   ["delcommand", parseDeleteCommand],
+  ["trash", () => ({ _tag: "Help" }) satisfies BotCommand],
 ]);
+
+const HELP_FLAG = "-h";
 
 export const prefixNames = () => [...parsers.keys()];
 
@@ -138,6 +141,10 @@ export const parsePrefix = (content: string) => {
       values: split.rest.trim(),
       silentIfMissing: true,
     } satisfies BotCommand;
+  }
+
+  if (split.rest.trim().split(/\s+/u, 1)[0] === HELP_FLAG) {
+    return { _tag: "Help" } satisfies BotCommand;
   }
 
   return parser(split.rest.trim());
