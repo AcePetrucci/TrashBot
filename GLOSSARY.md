@@ -22,10 +22,14 @@ _Avoid_: Author, quote author
 The per-Server number of a Quote, shown as `#12`, by which members recall it.
 _Avoid_: Index, indexNum, id
 
+**Deleted Quote**:
+A Quote a member deleted. It keeps its Quote Number, and members never see its words again. A delete of the Quote with the highest number removes it completely instead, so the next Quote gets that number.
+_Avoid_: Redacted Quote
+
 ### Commands
 
 **Custom Command**:
-A `!name` that a member made in a Server, which replies with the stored text or image.
+A `!name` that a member made in a Server, which replies with the stored text or image. A name is unique in its Server and ignores case: `!Dance` and `!dance` are the same Custom Command. A deleted Custom Command is gone, and its name is free.
 _Avoid_: Command, custom
 
 **Creator**:

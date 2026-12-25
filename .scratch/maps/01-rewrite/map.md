@@ -3,7 +3,7 @@
 Label: `wayfinder:map`
 
 Charted: 2026-12-25T12:14-03:00
-Last worked: 2026-12-25T13:16-03:00
+Last worked: 2026-12-25T13:35-03:00
 
 ## Destination
 
@@ -37,11 +37,12 @@ A build-ready spec for one TypeScript project on Effect v4 that replaces both Tr
 - [Who may do what](issues/09-permissions.md): Any member adds and deletes Quotes and Custom Commands, as in v1. `!setStatus` goes; the status is config. Any later check lives in the bot, the same for Prefix and Slash.
 - [Choose hosting and database](issues/06-hosting-and-database.md): Fly.io Free in `iad` and Turso in `aws-us-east-1`, no volume. Backups: a weekly SQL dump that the bot posts to a private Discord channel, plus `pnpm db:dump` before every migration. The local dev bot uses the production database.
 - [Choose the Discord layer](issues/07-discord-layer.md): dfx directly, exact-pinned with Effect v4, gateway only, intents `Guilds`, `GuildMessages`, `MessageContent`, Server-only. Slash commands register on every start. One Invocation service owns the Discord side; handlers never import dfx ([ADR 0001](../../../docs/adr/0001-dfx-for-discord.md)).
+- [Data model](issues/08-data-model.md): The tables are `quotes` and `custom_commands`, with no Server table. Quotes are soft-deleted, except that a delete of the highest live Quote Number removes the row and frees the number. Custom Commands are hard-deleted, and their names match without case, one per Server. The migration keeps the duplicate row that v1 shows. Its check compares counts and every row.
 
 ## Not yet specified
 
-- **Migration and cutover:** the script, dry runs against a copy, the count check, the switch-over order (stop v1, migrate, start v2), Atlas shutdown, archiving TrashBotAPI. 32 Custom Commands store Discord attachment URLs; signed ones expire, so they may need a re-upload or a check.
-- **Dev workflow:** how a local run takes over from production with the same token and hands back (`fly machine stop` / `start`); an owner-only guard during dev, or none. Settled: the local bot uses the production database, and schema changes run on a copy first.
+- **Migration and cutover:** the script, dry runs against a copy, the switch-over order (stop v1, migrate, start v2), Atlas shutdown, archiving TrashBotAPI. 32 Custom Commands store Discord attachment URLs; signed ones expire, so they may need a re-upload or a check.
+- **Dev workflow:** how a local run takes over from production with the same token and hands back (`fly machine stop` / `start`); an owner-only guard during dev, or none; how the schema is created and changed (Effect's SQL migrator on start, or a script). Settled: the local bot uses the production database, and schema changes run on a copy first.
 - **Deploy pipeline:** CI (Fly deploy through GitHub Actions), where secrets live, where the bot's status text is set, where the weekly dump job and its channel ID live. Settled: Slash commands register on every start, so the deploy has no registration step.
 - **Observability:** logs and error reporting. v1 swallows every error, so failures are invisible.
 - **Testing strategy** with Effect: test layers for the Invocation service and for persistence.
