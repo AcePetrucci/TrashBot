@@ -1,0 +1,41 @@
+export const EMBED_COLOR = 0xec407a;
+
+export interface EmbedAuthor {
+  readonly name: string;
+  readonly iconUrl?: string | undefined;
+}
+
+export interface EmbedField {
+  readonly name: string;
+  readonly value: string;
+}
+
+export interface Embed {
+  readonly author?: EmbedAuthor | undefined;
+  readonly title?: string | undefined;
+  readonly description?: string | undefined;
+  readonly imageUrl?: string | undefined;
+  readonly footer?: string | undefined;
+  readonly timestamp?: string | undefined;
+  readonly fields?: ReadonlyArray<EmbedField> | undefined;
+}
+
+export interface Button {
+  readonly customId: string;
+  readonly label: string;
+  readonly disabled: boolean;
+}
+
+export interface File {
+  readonly name: string;
+  readonly content: string;
+}
+
+export interface Message {
+  readonly content?: string | undefined;
+  readonly embeds?: ReadonlyArray<Embed> | undefined;
+  readonly buttons?: ReadonlyArray<Button> | undefined;
+  readonly file?: File | undefined;
+}
+
+export const embedMessage = (embed: Embed): Message => ({ embeds: [embed] });

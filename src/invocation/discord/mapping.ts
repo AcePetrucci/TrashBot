@@ -1,0 +1,138 @@
+import { Option, Schema } from "effect";
+import type { BotCommand } from "../BotCommand.ts";
+import { parsePrefix } from "../prefix.ts";
+
+const MessageCreate = Schema.Struct({
+  id: Schema.String,
+  channel_id: Schema.String,
+  guild_id: Schema.optional(Schema.String),
+  webhook_id: Schema.optional(Schema.String),
+  content: Schema.String,
+  author: Schema.Struct({ id: Schema.String, bot: Schema.optional(Schema.Boolean) }),
+});
+
+const OptionValue = Schema.Union([Schema.String, Schema.Finite, Schema.Boolean]);
+
+const LeafOption = Schema.Struct({ name: Schema.String, value: OptionValue });
+
+const Subcommand = Schema.Struct({
+  name: Schema.String,
+  options: Schema.optional(Schema.Array(LeafOption)),
+});
+
+const ChatInputInteraction = Schema.Struct({
+  id: Schema.String,
+  token: Schema.String,
+  type: Schema.Literal(2),
+  guild_id: Schema.String,
+  member: Schema.Struct({ user: Schema.Struct({ id: Schema.String }) }),
+  data: Schema.Struct({
+    name: Schema.String,
+    options: Schema.optional(Schema.Array(Subcommand)),
+  }),
+});
+
+export interface PrefixInput {
+  readonly serverId: string;
+  readonly senderId: string;
+  readonly channelId: string;
+  readonly messageId: string;
+  readonly command: BotCommand;
+}
+
+export interface SlashInput {
+  readonly serverId: string;
+  readonly senderId: string;
+  readonly interactionId: string;
+  readonly token: string;
+  readonly command: BotCommand;
+}
+
+export const fromMessage = (payload: unknown) => {
+  const decoded = Schema.decodeUnknownOption(MessageCreate)(payload);
+
+  if (Option.isNone(decoded)) {
+    return null;
+  }
+
+  const message = decoded.value;
+
+  if (message.author.bot === true) {
+    return null;
+  }
+
+  if (message.webhook_id !== undefined) {
+    return null;
+  }
+
+  if (message.guild_id === undefined) {
+    return null;
+  }
+
+  const command = parsePrefix(message.content);
+
+  if (command === null) {
+    return null;
+  }
+
+  return {
+    serverId: message.guild_id,
+    senderId: message.author.id,
+    channelId: message.channel_id,
+    messageId: message.id,
+    command,
+  } satisfies PrefixInput;
+};
+
+type Values = Readonly<Record<string, string | number | boolean>>;
+
+const quoteCommand = (subcommand: string, values: Values) => {
+  if (subcommand === "random") {
+    return { _tag: "QuoteRandom" } satisfies BotCommand;
+  }
+
+  if (subcommand === "search-by-index" && typeof values["number"] === "number") {
+    return { _tag: "QuoteByNumber", number: values["number"] } satisfies BotCommand;
+  }
+
+  if (subcommand === "search-by-text" && typeof values["text"] === "string") {
+    return { _tag: "QuoteSearch", words: values["text"] } satisfies BotCommand;
+  }
+
+  return null;
+};
+
+const slashCommand = (name: string, subcommand: string, values: Values) => {
+  if (name === "quote") {
+    return quoteCommand(subcommand, values);
+  }
+
+  return null;
+};
+
+export const fromInteraction = (payload: unknown) => {
+  const decoded = Schema.decodeUnknownOption(ChatInputInteraction)(payload);
+
+  if (Option.isNone(decoded)) {
+    return null;
+  }
+
+  const interaction = decoded.value;
+  const subcommand = interaction.data.options?.[0];
+  const values = Object.fromEntries(
+    (subcommand?.options ?? []).map((option) => [option.name, option.value]),
+  );
+  const command = slashCommand(interaction.data.name, subcommand?.name ?? "", values);
+
+  if (command === null) {
+    return null;
+  }
+
+  return {
+    serverId: interaction.guild_id,
+    senderId: interaction.member.user.id,
+    interactionId: interaction.id,
+    token: interaction.token,
+    command,
+  } satisfies SlashInput;
+};

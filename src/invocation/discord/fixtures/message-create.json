@@ -1,0 +1,286 @@
+[
+  {
+    "case": "a Prefix Bot Command",
+    "payload": {
+      "type": 0,
+      "tts": false,
+      "timestamp": "2026-12-25T12:00:00.000000+00:00",
+      "pinned": false,
+      "nonce": "1",
+      "mentions": [],
+      "mention_roles": [],
+      "mention_everyone": false,
+      "member": {
+        "roles": [],
+        "nick": null,
+        "joined_at": "2020-01-01T00:00:00.000000+00:00",
+        "deaf": false,
+        "mute": false,
+        "flags": 0
+      },
+      "id": "120000000000000001",
+      "flags": 0,
+      "embeds": [],
+      "edited_timestamp": null,
+      "content": "!quote #12",
+      "components": [],
+      "channel_id": "110000000000000001",
+      "author": {
+        "id": "300000000000000002",
+        "username": "ann",
+        "global_name": "Ann",
+        "avatar": null,
+        "discriminator": "0",
+        "public_flags": 0
+      },
+      "attachments": [],
+      "guild_id": "100000000000000001"
+    },
+    "expected": {
+      "serverId": "100000000000000001",
+      "senderId": "300000000000000002",
+      "channelId": "110000000000000001",
+      "messageId": "120000000000000001",
+      "command": {
+        "_tag": "QuoteByNumber",
+        "number": 12
+      }
+    }
+  },
+  {
+    "case": "a search",
+    "payload": {
+      "type": 0,
+      "tts": false,
+      "timestamp": "2026-12-25T12:00:00.000000+00:00",
+      "pinned": false,
+      "nonce": "1",
+      "mentions": [],
+      "mention_roles": [],
+      "mention_everyone": false,
+      "member": {
+        "roles": [],
+        "nick": null,
+        "joined_at": "2020-01-01T00:00:00.000000+00:00",
+        "deaf": false,
+        "mute": false,
+        "flags": 0
+      },
+      "id": "120000000000000001",
+      "flags": 0,
+      "embeds": [],
+      "edited_timestamp": null,
+      "content": "!Quote trash talk",
+      "components": [],
+      "channel_id": "110000000000000001",
+      "author": {
+        "id": "300000000000000002",
+        "username": "ann",
+        "global_name": "Ann",
+        "avatar": null,
+        "discriminator": "0",
+        "public_flags": 0
+      },
+      "attachments": [],
+      "guild_id": "100000000000000001"
+    },
+    "expected": {
+      "serverId": "100000000000000001",
+      "senderId": "300000000000000002",
+      "channelId": "110000000000000001",
+      "messageId": "120000000000000001",
+      "command": {
+        "_tag": "QuoteSearch",
+        "words": "trash talk"
+      }
+    }
+  },
+  {
+    "case": "a message from a bot",
+    "payload": {
+      "type": 0,
+      "tts": false,
+      "timestamp": "2026-12-25T12:00:00.000000+00:00",
+      "pinned": false,
+      "nonce": "1",
+      "mentions": [],
+      "mention_roles": [],
+      "mention_everyone": false,
+      "member": {
+        "roles": [],
+        "nick": null,
+        "joined_at": "2020-01-01T00:00:00.000000+00:00",
+        "deaf": false,
+        "mute": false,
+        "flags": 0
+      },
+      "id": "120000000000000001",
+      "flags": 0,
+      "embeds": [],
+      "edited_timestamp": null,
+      "content": "!quote #12",
+      "components": [],
+      "channel_id": "110000000000000001",
+      "author": {
+        "id": "300000000000000002",
+        "username": "ann",
+        "global_name": "Ann",
+        "avatar": null,
+        "discriminator": "0",
+        "public_flags": 0,
+        "bot": true
+      },
+      "attachments": [],
+      "guild_id": "100000000000000001"
+    },
+    "expected": null
+  },
+  {
+    "case": "a message from a webhook",
+    "payload": {
+      "type": 0,
+      "tts": false,
+      "timestamp": "2026-12-25T12:00:00.000000+00:00",
+      "pinned": false,
+      "nonce": "1",
+      "mentions": [],
+      "mention_roles": [],
+      "mention_everyone": false,
+      "member": {
+        "roles": [],
+        "nick": null,
+        "joined_at": "2020-01-01T00:00:00.000000+00:00",
+        "deaf": false,
+        "mute": false,
+        "flags": 0
+      },
+      "id": "120000000000000001",
+      "flags": 0,
+      "embeds": [],
+      "edited_timestamp": null,
+      "content": "!quote #12",
+      "components": [],
+      "channel_id": "110000000000000001",
+      "author": {
+        "id": "300000000000000002",
+        "username": "ann",
+        "global_name": "Ann",
+        "avatar": null,
+        "discriminator": "0",
+        "public_flags": 0
+      },
+      "attachments": [],
+      "guild_id": "100000000000000001",
+      "webhook_id": "130000000000000001"
+    },
+    "expected": null
+  },
+  {
+    "case": "a direct message",
+    "payload": {
+      "type": 0,
+      "tts": false,
+      "timestamp": "2026-12-25T12:00:00.000000+00:00",
+      "pinned": false,
+      "nonce": "1",
+      "mentions": [],
+      "mention_roles": [],
+      "mention_everyone": false,
+      "id": "120000000000000001",
+      "flags": 0,
+      "embeds": [],
+      "edited_timestamp": null,
+      "content": "!quote #12",
+      "components": [],
+      "channel_id": "110000000000000001",
+      "author": {
+        "id": "300000000000000002",
+        "username": "ann",
+        "global_name": "Ann",
+        "avatar": null,
+        "discriminator": "0",
+        "public_flags": 0
+      },
+      "attachments": []
+    },
+    "expected": null
+  },
+  {
+    "case": "normal chat",
+    "payload": {
+      "type": 0,
+      "tts": false,
+      "timestamp": "2026-12-25T12:00:00.000000+00:00",
+      "pinned": false,
+      "nonce": "1",
+      "mentions": [],
+      "mention_roles": [],
+      "mention_everyone": false,
+      "member": {
+        "roles": [],
+        "nick": null,
+        "joined_at": "2020-01-01T00:00:00.000000+00:00",
+        "deaf": false,
+        "mute": false,
+        "flags": 0
+      },
+      "id": "120000000000000001",
+      "flags": 0,
+      "embeds": [],
+      "edited_timestamp": null,
+      "content": "hello there",
+      "components": [],
+      "channel_id": "110000000000000001",
+      "author": {
+        "id": "300000000000000002",
+        "username": "ann",
+        "global_name": "Ann",
+        "avatar": null,
+        "discriminator": "0",
+        "public_flags": 0
+      },
+      "attachments": [],
+      "guild_id": "100000000000000001"
+    },
+    "expected": null
+  },
+  {
+    "case": "an unknown !word",
+    "payload": {
+      "type": 0,
+      "tts": false,
+      "timestamp": "2026-12-25T12:00:00.000000+00:00",
+      "pinned": false,
+      "nonce": "1",
+      "mentions": [],
+      "mention_roles": [],
+      "mention_everyone": false,
+      "member": {
+        "roles": [],
+        "nick": null,
+        "joined_at": "2020-01-01T00:00:00.000000+00:00",
+        "deaf": false,
+        "mute": false,
+        "flags": 0
+      },
+      "id": "120000000000000001",
+      "flags": 0,
+      "embeds": [],
+      "edited_timestamp": null,
+      "content": "!nope",
+      "components": [],
+      "channel_id": "110000000000000001",
+      "author": {
+        "id": "300000000000000002",
+        "username": "ann",
+        "global_name": "Ann",
+        "avatar": null,
+        "discriminator": "0",
+        "public_flags": 0
+      },
+      "attachments": [],
+      "guild_id": "100000000000000001"
+    },
+    "expected": null
+  }
+]

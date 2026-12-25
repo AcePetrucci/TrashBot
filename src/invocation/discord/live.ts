@@ -1,0 +1,248 @@
+import { NodeHttpClient, NodeSocket } from "@effect/platform-node";
+import { Cache, Discord, DiscordConfig, DiscordREST, DiscordRESTMemoryLive } from "dfx";
+import type { DiscordRESTError } from "dfx/DiscordREST";
+import { CachePrelude, DiscordGateway, DiscordLive, DispatchHook } from "dfx/gateway";
+import { Context, Deferred, Effect, Layer, Option } from "effect";
+import { Alert } from "../../alert/Alert.ts";
+import type { AppConfig } from "../../config/AppConfig.ts";
+import { Unauthorized } from "../../startup/Refusal.ts";
+import { DiscordApi, DiscordError, Servers, type Transport } from "../Invocation.ts";
+import type { Message } from "../Message.ts";
+import type { InvocationInput } from "../run.ts";
+import { fromInteraction, fromMessage, type PrefixInput, type SlashInput } from "./mapping.ts";
+import { EPHEMERAL, messagePayload } from "./payload.ts";
+import { definitions } from "./slash.ts";
+import { memberAvatarUrl, serverIconUrl, userAvatarUrl } from "./urls.ts";
+
+const INTENTS =
+  Discord.GatewayIntentBits.Guilds |
+  Discord.GatewayIntentBits.GuildMessages |
+  Discord.GatewayIntentBits.MessageContent;
+
+const UNKNOWN_MEMBER = 10007;
+const UNKNOWN_USER = 10013;
+const { DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE, CHANNEL_MESSAGE_WITH_SOURCE } =
+  Discord.InteractionCallbackTypes;
+
+export class ApplicationId extends Context.Service<ApplicationId, string>()(
+  "trashbot/invocation/discord/ApplicationId",
+) {}
+
+export const discordError = (operation: string) => (error: DiscordRESTError) => {
+  if (error._tag === "ErrorResponse") {
+    return new DiscordError({ operation, status: error.response.status, code: error.data.code });
+  }
+
+  if (error._tag === "RatelimitedResponse") {
+    return new DiscordError({ operation, status: 429, code: null });
+  }
+
+  return new DiscordError({ operation, status: null, code: null });
+};
+
+const isLeft = (error: DiscordRESTError) =>
+  error._tag === "ErrorResponse" &&
+  (error.data.code === UNKNOWN_MEMBER || error.data.code === UNKNOWN_USER);
+
+const isUnauthorized = (error: DiscordRESTError) =>
+  error._tag === "ErrorResponse" && error.response.status === 401;
+
+export const configLayer = (config: AppConfig["Service"]) =>
+  DiscordConfig.layer({
+    token: config.discordToken,
+    gateway: {
+      intents: INTENTS,
+      presence: {
+        since: null,
+        activities: [{ name: config.botStatus, type: Discord.ActivityType.Playing }],
+        status: Discord.PresenceUpdateStatus.Online,
+        afk: false,
+      },
+    },
+  });
+
+export const DiscordApiLive = Layer.effect(
+  DiscordApi,
+  Effect.gen(function* () {
+    const rest = yield* DiscordREST;
+
+    return DiscordApi.of({
+      member: (serverId, userId) =>
+        rest.getGuildMember(serverId, userId).pipe(
+          Effect.map((member) =>
+            Option.some({
+              displayName: member.nick ?? member.user.global_name ?? member.user.username,
+              avatarUrl: memberAvatarUrl(serverId, member.user, member.avatar),
+            }),
+          ),
+          Effect.catchIf(isLeft, () => Effect.succeedNone),
+          Effect.mapError(discordError("getGuildMember")),
+        ),
+      post: (channelId, message) =>
+        rest
+          .createMessage(channelId, messagePayload(message))
+          .pipe(Effect.asVoid, Effect.mapError(discordError("createMessage"))),
+      lastMessage: (channelId) =>
+        rest.listMessages(channelId, { limit: 1 }).pipe(
+          Effect.map((messages) =>
+            Option.map(Option.fromNullishOr(messages?.[0]), (message) => ({
+              content: message.content,
+              timestamp: message.timestamp,
+            })),
+          ),
+          Effect.mapError(discordError("listMessages")),
+        ),
+    });
+  }),
+);
+
+export const restLayer = (config: AppConfig["Service"]) =>
+  DiscordApiLive.pipe(
+    Layer.provideMerge(DiscordRESTMemoryLive),
+    Layer.provide(configLayer(config)),
+    Layer.provide(NodeHttpClient.layerUndici),
+  );
+
+export const preflightApi = (rest: DiscordREST["Service"]) => ({
+  currentUser: rest.getMyUser().pipe(
+    Effect.map((user) => ({
+      name: user.global_name ?? user.username,
+      avatarUrl: userAvatarUrl(user),
+    })),
+    Effect.catchIf(isUnauthorized, () => Effect.fail(new Unauthorized())),
+    Effect.mapError((error) =>
+      error instanceof Unauthorized ? error : discordError("getMyUser")(error),
+    ),
+  ),
+  application: rest.getMyApplication().pipe(
+    Effect.map((application) => ({ id: application.id, flags: application.flags })),
+    Effect.mapError(discordError("getMyApplication")),
+  ),
+});
+
+export const register = (applicationId: string) =>
+  Effect.gen(function* () {
+    const rest = yield* DiscordREST;
+
+    yield* rest
+      .bulkSetApplicationCommands(applicationId, definitions)
+      .pipe(Effect.mapError(discordError("bulkSetApplicationCommands")));
+    yield* Effect.logInfo("Slash commands registered");
+  });
+
+const ServersLive = Layer.effect(
+  Servers,
+  Effect.gen(function* () {
+    const guilds = yield* CachePrelude.guilds(Cache.memoryDriver());
+
+    return Servers.of({
+      get: (serverId) =>
+        guilds.get(serverId).pipe(
+          Effect.map((guild) => ({
+            name: guild.name,
+            iconUrl: serverIconUrl(guild.id, guild.icon),
+          })),
+          Effect.mapError(
+            () => new DiscordError({ operation: "getGuild", status: null, code: null }),
+          ),
+        ),
+    });
+  }),
+);
+
+const dispatchHook = (ready: Deferred.Deferred<void>) =>
+  Layer.succeed(DispatchHook, (payload) => {
+    if (payload.t === "READY") {
+      return Deferred.succeed(ready, undefined).pipe(Effect.andThen(Effect.logInfo("READY")));
+    }
+
+    if (payload.t === "RESUMED") {
+      return Effect.logInfo("RESUMED");
+    }
+
+    return Effect.void;
+  });
+
+export const gatewayLayer = (config: AppConfig["Service"], ready: Deferred.Deferred<void>) =>
+  Layer.mergeAll(ServersLive, Alert.layer.pipe(Layer.provideMerge(DiscordApiLive))).pipe(
+    Layer.provideMerge(DiscordLive),
+    Layer.provide(dispatchHook(ready)),
+    Layer.provide(configLayer(config)),
+    Layer.provide(NodeSocket.layerWebSocketConstructor),
+    Layer.provide(NodeHttpClient.layerUndici),
+  );
+
+const prefixTransport = (rest: DiscordREST["Service"], input: PrefixInput): Transport => {
+  const send = (message: Message) =>
+    rest
+      .createMessage(input.channelId, {
+        ...messagePayload(message),
+        message_reference: { message_id: input.messageId, fail_if_not_exists: false },
+        allowed_mentions: { parse: [], replied_user: false },
+      })
+      .pipe(Effect.asVoid, Effect.mapError(discordError("createMessage")));
+
+  return { begin: Effect.void, reply: send, maintenance: send };
+};
+
+const slashTransport = (
+  rest: DiscordREST["Service"],
+  applicationId: string,
+  input: SlashInput,
+): Transport => ({
+  begin: rest
+    .createInteractionResponse(input.interactionId, input.token, {
+      payload: { type: DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE },
+    })
+    .pipe(Effect.asVoid, Effect.mapError(discordError("createInteractionResponse"))),
+  reply: (message) =>
+    rest
+      .updateOriginalWebhookMessage(applicationId, input.token, {
+        payload: messagePayload(message),
+      })
+      .pipe(Effect.asVoid, Effect.mapError(discordError("updateOriginalWebhookMessage"))),
+  maintenance: (message) =>
+    rest
+      .createInteractionResponse(input.interactionId, input.token, {
+        payload: {
+          type: CHANNEL_MESSAGE_WITH_SOURCE,
+          data: { ...messagePayload(message), flags: EPHEMERAL },
+        },
+      })
+      .pipe(Effect.asVoid, Effect.mapError(discordError("createInteractionResponse"))),
+});
+
+export const listen = <R>(run: (input: InvocationInput) => Effect.Effect<void, never, R>) =>
+  Effect.gen(function* () {
+    const gateway = yield* DiscordGateway;
+    const rest = yield* DiscordREST;
+    const applicationId = yield* ApplicationId;
+    const safely = (effect: Effect.Effect<void, never, R>) =>
+      effect.pipe(Effect.catchCause((cause) => Effect.logError("dispatch failed", cause)));
+
+    yield* gateway
+      .handleDispatch("MESSAGE_CREATE", (message) => {
+        const input = fromMessage(message);
+
+        if (input === null) {
+          return Effect.void;
+        }
+
+        return safely(run({ kind: "prefix", ...input, transport: prefixTransport(rest, input) }));
+      })
+      .pipe(Effect.forkScoped);
+
+    yield* gateway
+      .handleDispatch("INTERACTION_CREATE", (interaction) => {
+        const input = fromInteraction(interaction);
+
+        if (input === null) {
+          return Effect.void;
+        }
+
+        return safely(
+          run({ kind: "slash", ...input, transport: slashTransport(rest, applicationId, input) }),
+        );
+      })
+      .pipe(Effect.forkScoped);
+  });
