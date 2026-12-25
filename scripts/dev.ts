@@ -2,7 +2,7 @@ import { NodeRuntime, NodeServices } from "@effect/platform-node";
 import { Console, Effect, Exit } from "effect";
 import { Command, Flag } from "effect/cli";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
-import { production, startMachine, stopMachine } from "./fly.ts";
+import { FlyRefused, production, startMachine, stopMachine } from "./fly.ts";
 import { copyFile } from "./target.ts";
 
 export const DEV_STATUS = "Development Mode";
@@ -17,9 +17,15 @@ const takeOver = Effect.gen(function* () {
     return null;
   }
 
-  if (current.state !== "started") {
-    yield* Console.log(`Production is ${current.state}; it stays so after this session.`);
+  if (current.state === "stopped") {
+    yield* Console.log("Production is already stopped; it stays stopped after this session.");
     return null;
+  }
+
+  if (current.state !== "started") {
+    return yield* new FlyRefused({
+      reason: `Production is ${current.state}. Wait until it is started or stopped, then try again.`,
+    });
   }
 
   yield* stopMachine(current.id).pipe(
