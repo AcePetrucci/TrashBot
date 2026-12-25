@@ -5,9 +5,9 @@ primary_region = "iad"
 dockerfile = "Dockerfile"
 
 [env]
-OWNER_ID = ""
-BACKUP_CHANNEL_ID = ""
-ALERT_CHANNEL_ID = ""
+OWNER_ID = "74304476202147840"
+BACKUP_CHANNEL_ID = "1586147759290056856"
+ALERT_CHANNEL_ID = "1586148507394375680"
 BOT_STATUS = "!trash for help"
 
 [[restart]]
