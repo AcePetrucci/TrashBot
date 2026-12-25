@@ -3,7 +3,7 @@
 Label: `wayfinder:map`
 
 Charted: 2026-12-25T12:14-03:00
-Last worked: 2026-12-25T12:33-03:00
+Last worked: 2026-12-25T12:37-03:00
 
 ## Destination
 
@@ -33,12 +33,13 @@ A build-ready spec for one TypeScript project on Effect v4 that replaces both Tr
 - [Hosting options for an always-on bot](issues/02-hosting-options.md): Fly.io Free (about $2.19 of a $5 monthly allowance, card required) and Railway (Free $0 with tight limits, Hobby $5 flat) fit; Northflank Sandbox is a maybe. Render, Koyeb, Hetzner and Oracle are out.
 - [Database options](issues/03-database-options.md): Turso/libSQL ($0, no host disk, web dashboard) and SQLite on a volume with Litestream ($0, ties the database to the host) lead; Neon fits only with caching (sleeps after 5 min). Effect v4 drivers exist for all three, all `@stability unstable`.
 - [Atlas snapshot and data profile](issues/04-atlas-snapshot.md): Snapshot taken outside the repo; 329 Quotes and 207 Custom Commands in 6 Servers, about 117 KiB, clean against the v1 schemas. Two problems: 22 extra live Custom Command rows under duplicate names, and 10 live Custom Commands too long for v1's embed title.
+- [Who may do what](issues/09-permissions.md): Any member adds and deletes Quotes and Custom Commands, as in v1. `!setStatus` goes; the status is config. Any later check lives in the bot, the same for Prefix and Slash.
 
 ## Not yet specified
 
 - **Migration and cutover:** the script, dry runs against a copy, the count check, the switch-over order (stop v1, migrate, start v2), Atlas shutdown, archiving TrashBotAPI. 32 Custom Commands store Discord attachment URLs; signed ones expire, so they may need a re-upload or a check.
 - **Dev workflow:** how a local run takes over from production with the same token and hands back; an owner-only guard during dev, or none; a local database seeded from the snapshot.
-- **Deploy pipeline:** CI, where secrets live, when Slash commands get registered (on deploy, not on every start).
+- **Deploy pipeline:** CI, where secrets live, when Slash commands get registered (on deploy, not on every start), where the bot's status text is set.
 - **Observability:** logs and error reporting. v1 swallows every error, so failures are invisible.
 - **Testing strategy** with Effect: test layers for Discord and persistence.
 - **Project tooling:** pnpm, tsconfig, lint and format, the Node version.
@@ -48,3 +49,4 @@ A build-ready spec for one TypeScript project on Effect v4 that replaces both Tr
 
 - Everything `!nh`: commands, timer, server config.
 - New features, for example recording who added a Quote, or a web dashboard.
+- Restricting who may delete Quotes or Custom Commands: "anyone for now" (Ace). The Moderator definition is ready in [Who may do what](issues/09-permissions.md).
