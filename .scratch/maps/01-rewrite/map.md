@@ -3,7 +3,7 @@
 Label: `wayfinder:map`
 
 Charted: 2026-12-25T12:14-03:00
-Last worked: 2026-12-25T13:35-03:00
+Last worked: 2026-12-25T13:39-03:00
 
 ## Destination
 
