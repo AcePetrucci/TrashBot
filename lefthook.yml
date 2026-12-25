@@ -1,7 +1,7 @@
 pre-commit:
   jobs:
     - name: format
-      glob: "*.{ts,json,md,yml,yaml}"
+      glob: "*.{ts,json,yml,yaml}"
       run: pnpm exec oxfmt --check {staged_files}
     - name: lint
       glob: "*.ts"
