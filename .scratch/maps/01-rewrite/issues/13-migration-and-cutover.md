@@ -44,7 +44,7 @@ How does production move from v1 to the rewrite without losing data? [Data model
 1. **The data slice is built:** schema, migration and check, with the proof test green.
 2. **The rehearsal** on the empty production database passes, and the database is wiped.
 3. **Migration day:** Claude runs the export with the `findOne` choices, the hash guard, `pnpm db:dump`, then migrate-and-check as one command. From this point **Turso is the source of truth**, and dev sessions write to it ([Choose hosting and database](06-hosting-and-database.md)). Later schema changes follow the copy-first rule.
-4. **Go-live,** when the build is done. There is no hurry (Ace). v2 is deployed with its Machine stopped. Ace runs `fly machine start`. Then Ace and Claude test `!quote`, a Custom Command with an attachment, and a list.
+4. **Go-live,** when the build is done. There is no hurry (Ace). Ace merges the rewrite into `master`, and the first deploy creates and starts the Machine ([Deploy pipeline and config](15-deploy-and-config.md); this replaced a separate `fly machine start`). Then Ace and Claude test `!quote`, a Custom Command with an attachment, and a list.
 
 Ace does the outward-facing steps and the steps that need his logins. Claude does the scripted steps. The bot is already down, so there is no downtime window to plan.
 
@@ -65,14 +65,13 @@ Ace does the outward-facing steps and the steps that need his logins. Claude doe
 - **Rejected: a cache of refreshed links.** Refreshes are rare.
 - **Rejected: copy the 21 files into a channel that the bot owns.** That protects against a deleted original message, but it changes 29 texts, and the check would have to map old links to new ones. Accepted risk: a deleted original message breaks its Custom Command.
 
-### After the go-live
+### Around the go-live
 
 1. Tag `v1-final` on `master` (local, done on 2026-12-25). Ace pushes the tag.
 2. The rewrite branch starts from `master`. Its first commit removes the v1 files. The v1 code stays readable through the tag.
-3. v2 is live on Fly.
-4. Ace deletes both Heroku apps and the Atlas cluster, before the rewrite reaches `master`. That removes Heroku's auto-deploy, so a push to `master` never builds v2 on Heroku.
-5. The rewrite merges into `master` as a fast-forward. No force-push is needed.
-6. Ace archives TrashBotAPI on GitHub.
+3. Ace deletes both Heroku apps and the Atlas cluster, before the rewrite reaches `master`. That removes Heroku's auto-deploy, so a push to `master` never builds v2 on Heroku.
+4. The rewrite merges into `master` as a fast-forward. No force-push is needed. This push is the go-live: it deploys and starts the Machine ([Deploy pipeline and config](15-deploy-and-config.md)).
+5. Ace archives TrashBotAPI on GitHub.
 
 The snapshot folder `D:/Ace/Work/Personal/Discord/snapshots/` is the permanent archive of v1's data. It includes the 24 deleted Custom Commands and the 22 duplicate rows that do not migrate.
 
