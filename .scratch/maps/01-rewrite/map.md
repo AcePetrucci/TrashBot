@@ -3,7 +3,7 @@
 Label: `wayfinder:map`
 
 Charted: 2026-12-25T12:14-03:00
-Last worked: 2026-12-25T14:34-03:00
+Last worked: 2026-12-25T14:52-03:00
 
 ## Destination
 
@@ -40,6 +40,7 @@ A build-ready spec for one TypeScript project on Effect v4 that replaces both Tr
 - [Data model](issues/08-data-model.md): The tables are `quotes` and `custom_commands`, with no Server table. Quotes are soft-deleted, except that a delete of the highest live Quote Number removes the row and frees the number. Custom Commands are hard-deleted, and their names match without case, one per Server. The migration keeps the duplicate row that v1 shows. Its check compares counts and every row.
 - [How members browse lists](issues/10-list-browsing.md): A public embed of 10 entries with ◀ ▶, plus an Export button that sends the whole list as an ephemeral `.txt`. Any member turns the pages. The buttons are stateless (the page is in the `custom_id`) and never expire.
 - [Bot Command catalogue](issues/11-bot-command-catalogue.md): Every v1 Bot Command stays with its names, plus `!delquote`, `!delcommand` and help under `!trash` / `/trash`. Replies are embeds without a Prefix loading message, `[REDACTED]` shows as in v1, and **Author** replaces Speaker (`author_id`).
+- [Discord attachment links in Custom Commands](issues/12-discord-attachment-links.md): No file is lost. All 32 stored attachment links return 404, but Discord's undocumented refresh endpoint gives a working 24-hour link for each, without channel access; the 5 media-proxy links work as stored.
 
 ## Not yet specified
 
