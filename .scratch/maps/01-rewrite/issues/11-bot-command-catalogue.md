@@ -13,5 +13,6 @@ What is the exact list of Bot Commands in the rewrite, for each Invocation? Lock
 - the replies and error texts
 - which v1 quirks stay and which go, including the `${…}` parameters of Custom Commands and media detection
 - what help shows, and under which trigger
+- where Custom Command text goes in the reply: v1 puts it in the embed title (256 characters), so 10 live Custom Commands fail today ([Atlas snapshot and data profile](04-atlas-snapshot.md))
 
 ## Answer

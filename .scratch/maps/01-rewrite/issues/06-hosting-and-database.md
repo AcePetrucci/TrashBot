@@ -10,4 +10,6 @@ Which host runs the bot, and which database holds the data? The two choices depe
 
 Decide against the map's criteria: cost, deploy on push, a one-step stop and start from Ace's PC, and easy inspection of the database. Also decide how backups happen.
 
+Data size: 542 documents, about 117 KiB ([Atlas snapshot and data profile](04-atlas-snapshot.md)). Every free tier holds it.
+
 ## Answer
