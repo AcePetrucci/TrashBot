@@ -10,7 +10,7 @@ The map's destination is a build-ready spec. What shape does it take, and where 
 
 - one document or one per area, and whether it restates the tickets or links them
 - where it lives: tracked in the repo (for example `docs/spec/`) or private in `.scratch/specs/`, given that `.scratch/maps/` is public and the data is private
-- the build order: the slices a later effort builds, and which slice comes first
+- the build order: the slices a later effort builds. Settled: the data slice (schema, migration, check) comes first, because the migration runs as soon as it exists ([Migration and cutover](13-migration-and-cutover.md))
 - what makes it "build-ready": the check that a fresh session can build from it without asking Ace
 
 ## Answer

@@ -12,6 +12,6 @@ v1 swallows every error and logs nothing (B02 in [v1 behaviour inventory](05-v1-
 - what each log line holds: the Invocation, the Server, the Bot Command, the cause. What it must never hold (Quote words, which are private)
 - whether an unexpected error alerts Ace, and how: a post in a private Discord channel, a DM, or nothing
 - what a member sees on an unexpected error. [Bot Command catalogue](11-bot-command-catalogue.md) locked the texts for expected errors only
-- how the bot reports a failed Slash registration, a gateway reconnect loop and a failed weekly dump
+- how the bot reports a failed Slash registration, a gateway reconnect loop and a failed weekly dump. A failed attachment-link refresh is a warning, and the bot then sends the stored link ([Migration and cutover](13-migration-and-cutover.md))
 
 ## Answer
