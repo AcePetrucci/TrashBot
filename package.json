@@ -10,7 +10,11 @@
     "lint": "effect-tsgo oxlint --type-aware --deny-warnings",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:migrate": "node --env-file=.env scripts/db.ts migrate",
+    "db:dump": "node --env-file=.env scripts/db.ts dump",
+    "db:restore": "node --env-file=.env scripts/db.ts restore",
+    "db:copy": "node --env-file=.env scripts/db.ts copy"
   },
   "dependencies": {
     "@effect/platform-node": "4.2.2",
