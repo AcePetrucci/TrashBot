@@ -1,10 +1,8 @@
 import { Effect, Option } from "effect";
-import { ExpectedError, Invocation } from "../invocation/Invocation.ts";
-import type { Message } from "../invocation/Message.ts";
+import { Invocation } from "../invocation/Invocation.ts";
 import { type Quote, Quotes } from "../persistence/Quotes.ts";
+import { expected } from "../invocation/expected.ts";
 import { noMatchReply, noQuotesReply, quoteReply, unknownNumberReply } from "./replies.ts";
-
-const expected = (reply: Message) => Effect.fail(new ExpectedError({ reply }));
 
 const show = Effect.fnUntraced(function* (quote: Quote) {
   const invocation = yield* Invocation;

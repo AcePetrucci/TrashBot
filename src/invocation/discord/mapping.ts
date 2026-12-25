@@ -99,6 +99,29 @@ const quoteCommand = (subcommand: string, values: Values) => {
     return { _tag: "QuoteSearch", words: values["text"] } satisfies BotCommand;
   }
 
+  if (
+    subcommand === "add" &&
+    typeof values["text"] === "string" &&
+    typeof values["author"] === "string"
+  ) {
+    return {
+      _tag: "QuoteAdd",
+      words: values["text"].trim(),
+      authorId: values["author"],
+    } satisfies BotCommand;
+  }
+
+  if (subcommand === "delete" && typeof values["number"] === "number") {
+    return { _tag: "QuoteDelete", number: values["number"] } satisfies BotCommand;
+  }
+
+  if (subcommand === "ratio") {
+    return {
+      _tag: "QuoteRatio",
+      memberId: typeof values["author"] === "string" ? values["author"] : null,
+    } satisfies BotCommand;
+  }
+
   return null;
 };
 

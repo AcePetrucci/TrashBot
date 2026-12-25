@@ -1,9 +1,8 @@
 import { Discord } from "dfx";
+import { QUOTE_LIMIT } from "../../quotes/limits.ts";
 
-const { SUB_COMMAND, STRING, INTEGER } = Discord.ApplicationCommandOptionType;
+const { SUB_COMMAND, STRING, INTEGER, USER } = Discord.ApplicationCommandOptionType;
 const { GUILD } = Discord.InteractionContextType;
-
-export const QUOTE_TEXT_LIMIT = 4000;
 
 export const definitions = [
   {
@@ -36,7 +35,42 @@ export const definitions = [
             name: "text",
             description: "Words the Quote contains",
             required: true,
-            max_length: QUOTE_TEXT_LIMIT,
+            max_length: QUOTE_LIMIT,
+          },
+        ],
+      },
+      {
+        type: SUB_COMMAND,
+        name: "ratio",
+        description: "Show a member's share of the Quotes",
+        options: [{ type: USER, name: "author", description: "Default: you", required: false }],
+      },
+      {
+        type: SUB_COMMAND,
+        name: "add",
+        description: "Add a Quote",
+        options: [
+          {
+            type: STRING,
+            name: "text",
+            description: "What was said",
+            required: true,
+            max_length: QUOTE_LIMIT,
+          },
+          { type: USER, name: "author", description: "Who said it", required: true },
+        ],
+      },
+      {
+        type: SUB_COMMAND,
+        name: "delete",
+        description: "Delete a Quote",
+        options: [
+          {
+            type: INTEGER,
+            name: "number",
+            description: "The Quote Number to delete",
+            required: true,
+            min_value: 1,
           },
         ],
       },

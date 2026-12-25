@@ -123,6 +123,30 @@ describe("runInvocation", () => {
     );
   });
 
+  it.effect("keeps the words of a failing write out of every log line and the alert", () => {
+    const lines: Array<string> = [];
+
+    return run(
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient;
+        const test = yield* TestDiscord;
+        yield* sql`DROP TABLE quotes`;
+
+        yield* runInvocation(handle)(
+          yield* input({ _tag: "QuoteAdd", words: SENTINEL, authorId: OWNER }),
+        );
+
+        const alert = (yield* Ref.get(test.posts))[0]?.message.content ?? "";
+        assert.include(alert, "`invocation:SqlError`");
+        assert.isTrue(lines.some((line) => line.includes("level=ERROR")));
+
+        for (const text of [...lines, alert]) {
+          assert.notInclude(text, SENTINEL);
+        }
+      }).pipe(Effect.provide(capture(lines))),
+    );
+  });
+
   it.effect("the sentinel check itself sees text that does reach a log line", () => {
     const lines: Array<string> = [];
 

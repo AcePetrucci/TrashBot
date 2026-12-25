@@ -12,5 +12,5 @@ Prefix and Slash. Handlers never see the Invocation kind.
 - **Members are memoized inside one Invocation only** (`Effect.cached` per user id), as the spec
   rules. Nothing is cached across Invocations.
 - **The log line holds ids, never user text.** `run.test.ts` sends a sentinel into a failing read
-  and checks every log line and the alert; a second test proves the capture sees text that does
-  reach a log line.
+  and into a failing write (`!addquote`), and checks every log line and the alert; another test
+  proves the capture sees text that does reach a log line.
