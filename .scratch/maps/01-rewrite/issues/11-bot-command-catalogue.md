@@ -15,5 +15,6 @@ What is the exact list of Bot Commands in the rewrite, for each Invocation? Lock
 - what help shows, and under which trigger
 - what happens when a member adds a Custom Command name that already exists in the Server: refuse, overwrite, or add a second row (moved here from [Who may do what](09-permissions.md); the duplicate rows in [Atlas snapshot and data profile](04-atlas-snapshot.md) are a part of it)
 - where Custom Command text goes in the reply: v1 puts it in the embed title (256 characters), so 10 live Custom Commands fail today ([Atlas snapshot and data profile](04-atlas-snapshot.md))
+- whether a reply shows the Server name, as v1 did, and whether the bot ignores messages from other bots (moved here from [Choose the Discord layer](07-discord-layer.md), which settled where the Server name comes from)
 
 ## Answer
