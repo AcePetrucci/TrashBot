@@ -65,9 +65,18 @@ const memoizedMember = (api: DiscordApi["Service"], serverId: string) => {
 };
 
 export const runInvocation =
-  <E, R>(handle: (command: BotCommand) => Effect.Effect<void, E, R | Invocation>) =>
+  <E, R, E2, R2>(
+    handle: (command: BotCommand) => Effect.Effect<void, E, R | Invocation>,
+    isInvocation: (command: BotCommand, serverId: string) => Effect.Effect<boolean, E2, R2>,
+  ) =>
   (input: InvocationInput) =>
     Effect.gen(function* () {
+      const counts = yield* isInvocation(input.command, input.serverId);
+
+      if (!counts) {
+        return;
+      }
+
       const config = yield* AppConfig;
       const alert = yield* Alert;
       const api = yield* DiscordApi;

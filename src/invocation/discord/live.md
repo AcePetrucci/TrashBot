@@ -17,3 +17,8 @@ The only dfx code. Everything outside `src/invocation/discord/` talks to Discord
 - **Registration:** a bulk `PUT` on every start counts only commands that do not exist yet
   against Discord's 200 creates a day ("Commands that do not already exist will count toward
   daily application command create limits", docs.discord.com, bulk overwrite section).
+- **Attachment links are refreshed at send time** (`refresh.ts`), for replies and list pages, not
+  for the maintenance reply or the Export file. The endpoint `POST /attachments/refresh-urls` is
+  undocumented and not in dfx, so it is a raw `HttpClient` call with the bot token, answered as
+  `{ refreshed_urls: [{ original, refreshed }] }`. A failure or no answer within 2 seconds sends the
+  stored link and logs a warning with the error tag only (the URLs are Custom Command text).

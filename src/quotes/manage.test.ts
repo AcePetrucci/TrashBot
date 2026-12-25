@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import { Effect, Layer, Ref } from "effect";
-import { handle } from "../commands/handle.ts";
+import { Effect, Ref } from "effect";
+import { handle, isInvocation } from "../botCommands/handle.ts";
 import type { BotCommand } from "../invocation/BotCommand.ts";
 import { runInvocation } from "../invocation/run.ts";
 import {
@@ -20,7 +20,7 @@ const LEFT = "300000000000000011";
 
 const invoke = (command: BotCommand) =>
   Effect.gen(function* () {
-    yield* runInvocation(handle)(yield* input(command));
+    yield* runInvocation(handle, isInvocation)(yield* input(command));
     const sent = yield* replies;
 
     return sent[sent.length - 1]?.embeds?.[0];
@@ -44,7 +44,7 @@ const run = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
     });
 
     return yield* effect;
-  }).pipe(Effect.provide(Quotes.layer.pipe(Layer.provideMerge(testLayer()))));
+  }).pipe(Effect.provide(testLayer()));
 
 describe("!addquote", () => {
   it.effect("answers with the new Quote embed and its number in the footer", () =>

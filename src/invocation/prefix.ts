@@ -70,13 +70,57 @@ const parseQuoteRatio = (argument: string) =>
     memberId: FIRST_MENTION.exec(argument)?.[1] ?? null,
   }) satisfies BotCommand;
 
+const COMMAND_SEPARATOR = " - ";
+
+const parseAddCommand = (argument: string) => {
+  const name = argument.split(/\s/u, 1)[0] ?? "";
+  const after = argument.slice(name.length);
+  const separator = after.indexOf(COMMAND_SEPARATOR);
+
+  if (separator === -1) {
+    return { _tag: "Usage", of: "CommandAdd" } satisfies BotCommand;
+  }
+
+  if (after.slice(0, separator).trim() !== "") {
+    return { _tag: "Usage", of: "CommandAdd" } satisfies BotCommand;
+  }
+
+  const text = after.slice(separator + COMMAND_SEPARATOR.length).trim();
+
+  if (text === "") {
+    return { _tag: "Usage", of: "CommandAdd" } satisfies BotCommand;
+  }
+
+  return { _tag: "CommandAdd", name, text } satisfies BotCommand;
+};
+
+const parseDeleteCommand = (argument: string) => {
+  const tokens = argument.split(/\s+/u).filter((token) => token !== "");
+  const [name] = tokens;
+
+  if (name === undefined) {
+    return { _tag: "Usage", of: "CommandDelete" } satisfies BotCommand;
+  }
+
+  if (tokens.length > 1) {
+    return { _tag: "Usage", of: "CommandDelete" } satisfies BotCommand;
+  }
+
+  return { _tag: "CommandDelete", name } satisfies BotCommand;
+};
+
 const parsers = new Map<string, (argument: string) => BotCommand>([
   ["quote", parseQuote],
   ["addquote", parseAddQuote],
   ["dquote", parseDeleteQuote],
   ["delquote", parseDeleteQuote],
   ["quoteratio", parseQuoteRatio],
+  ["addcommand", parseAddCommand],
+  ["dcommand", parseDeleteCommand],
+  ["delcommand", parseDeleteCommand],
 ]);
+
+export const prefixNames = () => [...parsers.keys()];
 
 export const parsePrefix = (content: string) => {
   const split = splitPrefix(content);
@@ -88,7 +132,12 @@ export const parsePrefix = (content: string) => {
   const parser = parsers.get(split.name);
 
   if (parser === undefined) {
-    return null;
+    return {
+      _tag: "CommandRun",
+      name: split.name,
+      values: split.rest.trim(),
+      silentIfMissing: true,
+    } satisfies BotCommand;
   }
 
   return parser(split.rest.trim());

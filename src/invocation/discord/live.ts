@@ -3,6 +3,7 @@ import { Cache, Discord, DiscordConfig, DiscordREST, DiscordRESTMemoryLive } fro
 import type { DiscordRESTError } from "dfx/DiscordREST";
 import { CachePrelude, DiscordGateway, DiscordLive, DispatchHook } from "dfx/gateway";
 import { Context, Deferred, Effect, Layer, Option } from "effect";
+import { HttpClient } from "effect/http";
 import { Alert } from "../../alert/Alert.ts";
 import type { AppConfig } from "../../config/AppConfig.ts";
 import { Unauthorized } from "../../startup/Refusal.ts";
@@ -11,6 +12,7 @@ import type { Message } from "../Message.ts";
 import type { InvocationInput } from "../run.ts";
 import { fromInteraction, fromMessage, type PrefixInput, type SlashInput } from "./mapping.ts";
 import { EPHEMERAL, messagePayload } from "./payload.ts";
+import { makeRefresher, type RefreshLinks } from "./refresh.ts";
 import { definitions } from "./slash.ts";
 import { memberAvatarUrl, serverIconUrl, userAvatarUrl } from "./urls.ts";
 
@@ -130,6 +132,13 @@ export const register = (applicationId: string) =>
     yield* Effect.logInfo("Slash commands registered");
   });
 
+export const linkRefresher = Effect.gen(function* () {
+  const client = yield* HttpClient.HttpClient;
+  const config = yield* DiscordConfig.DiscordConfig;
+
+  return makeRefresher(client, config.rest.baseUrl, config.token);
+});
+
 const ServersLive = Layer.effect(
   Servers,
   Effect.gen(function* () {
@@ -167,13 +176,17 @@ export const gatewayLayer = (config: AppConfig["Service"], ready: Deferred.Defer
   Layer.mergeAll(ServersLive, Alert.layer.pipe(Layer.provideMerge(DiscordApiLive))).pipe(
     Layer.provideMerge(DiscordLive),
     Layer.provide(dispatchHook(ready)),
-    Layer.provide(configLayer(config)),
+    Layer.provideMerge(configLayer(config)),
     Layer.provide(NodeSocket.layerWebSocketConstructor),
-    Layer.provide(NodeHttpClient.layerUndici),
+    Layer.provideMerge(NodeHttpClient.layerUndici),
   );
 
-const prefixTransport = (rest: DiscordREST["Service"], input: PrefixInput): Transport => {
-  const send = (message: Message) =>
+const prefixTransport = (
+  rest: DiscordREST["Service"],
+  refresh: RefreshLinks,
+  input: PrefixInput,
+): Transport => {
+  const post = (message: Message) =>
     rest
       .createMessage(input.channelId, {
         ...messagePayload(message),
@@ -182,11 +195,16 @@ const prefixTransport = (rest: DiscordREST["Service"], input: PrefixInput): Tran
       })
       .pipe(Effect.asVoid, Effect.mapError(discordError("createMessage")));
 
-  return { begin: Effect.void, reply: send, maintenance: send };
+  return {
+    begin: Effect.void,
+    reply: (message) => refresh(message).pipe(Effect.flatMap(post)),
+    maintenance: post,
+  };
 };
 
 const slashTransport = (
   rest: DiscordREST["Service"],
+  refresh: RefreshLinks,
   applicationId: string,
   input: SlashInput,
 ): Transport => ({
@@ -196,11 +214,15 @@ const slashTransport = (
     })
     .pipe(Effect.asVoid, Effect.mapError(discordError("createInteractionResponse"))),
   reply: (message) =>
-    rest
-      .updateOriginalWebhookMessage(applicationId, input.token, {
-        payload: messagePayload(message),
-      })
-      .pipe(Effect.asVoid, Effect.mapError(discordError("updateOriginalWebhookMessage"))),
+    refresh(message).pipe(
+      Effect.flatMap((fresh) =>
+        rest.updateOriginalWebhookMessage(applicationId, input.token, {
+          payload: messagePayload(fresh),
+        }),
+      ),
+      Effect.asVoid,
+      Effect.mapError(discordError("updateOriginalWebhookMessage")),
+    ),
   maintenance: (message) =>
     rest
       .createInteractionResponse(input.interactionId, input.token, {
@@ -217,6 +239,7 @@ export const listen = <R>(run: (input: InvocationInput) => Effect.Effect<void, n
     const gateway = yield* DiscordGateway;
     const rest = yield* DiscordREST;
     const applicationId = yield* ApplicationId;
+    const refresh = yield* linkRefresher;
     const safely = (effect: Effect.Effect<void, never, R>) =>
       effect.pipe(Effect.catchCause((cause) => Effect.logError("dispatch failed", cause)));
 
@@ -228,7 +251,9 @@ export const listen = <R>(run: (input: InvocationInput) => Effect.Effect<void, n
           return Effect.void;
         }
 
-        return safely(run({ kind: "prefix", ...input, transport: prefixTransport(rest, input) }));
+        return safely(
+          run({ kind: "prefix", ...input, transport: prefixTransport(rest, refresh, input) }),
+        );
       })
       .pipe(Effect.forkScoped);
 
@@ -241,7 +266,11 @@ export const listen = <R>(run: (input: InvocationInput) => Effect.Effect<void, n
         }
 
         return safely(
-          run({ kind: "slash", ...input, transport: slashTransport(rest, applicationId, input) }),
+          run({
+            kind: "slash",
+            ...input,
+            transport: slashTransport(rest, refresh, applicationId, input),
+          }),
         );
       })
       .pipe(Effect.forkScoped);

@@ -1,7 +1,9 @@
 import { Context, Effect, Layer, Option, Redacted, Ref } from "effect";
 import { Alert } from "../alert/Alert.ts";
 import { AppConfig } from "../config/AppConfig.ts";
+import { CustomCommands } from "../persistence/CustomCommands.ts";
 import * as Database from "../persistence/Database.ts";
+import { Quotes } from "../persistence/Quotes.ts";
 import type { BotCommand } from "./BotCommand.ts";
 import {
   BotUser,
@@ -98,7 +100,9 @@ export const discordLayer = (kind: "production" | "copy") =>
   );
 
 export const testLayer = (kind: "production" | "copy" = "production") =>
-  Layer.mergeAll(discordLayer(kind), Database.layerMemory);
+  Layer.mergeAll(Quotes.layer, CustomCommands.layer).pipe(
+    Layer.provideMerge(Layer.mergeAll(discordLayer(kind), Database.layerMemory)),
+  );
 
 export const transport = Effect.gen(function* () {
   const test = yield* TestDiscord;

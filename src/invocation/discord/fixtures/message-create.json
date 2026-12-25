@@ -245,7 +245,7 @@
     "expected": null
   },
   {
-    "case": "an unknown !word",
+    "case": "a !word, a Custom Command lookup",
     "payload": {
       "type": 0,
       "tts": false,
@@ -281,6 +281,17 @@
       "attachments": [],
       "guild_id": "100000000000000001"
     },
-    "expected": null
+    "expected": {
+      "serverId": "100000000000000001",
+      "senderId": "300000000000000002",
+      "channelId": "110000000000000001",
+      "messageId": "120000000000000001",
+      "command": {
+        "_tag": "CommandRun",
+        "name": "nope",
+        "values": "",
+        "silentIfMissing": true
+      }
+    }
   }
 ]

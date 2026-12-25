@@ -1,4 +1,5 @@
 import { Discord } from "dfx";
+import { NAME_LIMIT, TEXT_LIMIT } from "../../customCommands/rules.ts";
 import { QUOTE_LIMIT } from "../../quotes/limits.ts";
 
 const { SUB_COMMAND, STRING, INTEGER, USER } = Discord.ApplicationCommandOptionType;
@@ -71,6 +72,68 @@ export const definitions = [
             description: "The Quote Number to delete",
             required: true,
             min_value: 1,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    name: "command",
+    description: "Custom Commands of this Server",
+    contexts: [GUILD],
+    options: [
+      {
+        type: SUB_COMMAND,
+        name: "get",
+        description: "Run a Custom Command",
+        options: [
+          {
+            type: STRING,
+            name: "name",
+            description: "The Custom Command to run",
+            required: true,
+            max_length: NAME_LIMIT,
+          },
+          {
+            type: STRING,
+            name: "args",
+            description: "Values for ${…}, separated by commas",
+            required: false,
+          },
+        ],
+      },
+      {
+        type: SUB_COMMAND,
+        name: "add",
+        description: "Add a Custom Command",
+        options: [
+          {
+            type: STRING,
+            name: "name",
+            description: "The name, without !",
+            required: true,
+            max_length: NAME_LIMIT,
+          },
+          {
+            type: STRING,
+            name: "text",
+            description: "The reply: text, a link, or ${word} placeholders",
+            required: true,
+            max_length: TEXT_LIMIT,
+          },
+        ],
+      },
+      {
+        type: SUB_COMMAND,
+        name: "delete",
+        description: "Delete a Custom Command",
+        options: [
+          {
+            type: STRING,
+            name: "name",
+            description: "The Custom Command to delete",
+            required: true,
+            max_length: NAME_LIMIT,
           },
         ],
       },

@@ -572,5 +572,280 @@
         "memberId": null
       }
     }
+  },
+  {
+    "case": "/command get with args",
+    "payload": {
+      "version": 1,
+      "type": 2,
+      "token": "synthetic-interaction-token",
+      "member": {
+        "user": {
+          "id": "300000000000000002",
+          "username": "ann",
+          "global_name": "Ann",
+          "avatar": null,
+          "discriminator": "0",
+          "public_flags": 0
+        },
+        "roles": [],
+        "permissions": "0",
+        "nick": null,
+        "joined_at": "2020-01-01T00:00:00.000000+00:00",
+        "deaf": false,
+        "mute": false,
+        "flags": 0
+      },
+      "locale": "en-US",
+      "id": "140000000000000001",
+      "guild_locale": "en-US",
+      "guild_id": "100000000000000001",
+      "entitlements": [],
+      "context": 0,
+      "channel_id": "110000000000000001",
+      "application_id": "150000000000000001",
+      "app_permissions": "0",
+      "authorizing_integration_owners": {
+        "0": "100000000000000001"
+      },
+      "data": {
+        "type": 1,
+        "name": "command",
+        "id": "160000000000000002",
+        "options": [
+          {
+            "type": 1,
+            "name": "get",
+            "options": [
+              {
+                "type": 3,
+                "name": "name",
+                "value": "Slap"
+              },
+              {
+                "type": 3,
+                "name": "args",
+                "value": " Ann, Bob "
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "expected": {
+      "serverId": "100000000000000001",
+      "senderId": "300000000000000002",
+      "interactionId": "140000000000000001",
+      "token": "synthetic-interaction-token",
+      "command": {
+        "_tag": "CommandRun",
+        "name": "Slap",
+        "values": "Ann, Bob",
+        "silentIfMissing": false
+      }
+    }
+  },
+  {
+    "case": "/command get without args",
+    "payload": {
+      "version": 1,
+      "type": 2,
+      "token": "synthetic-interaction-token",
+      "member": {
+        "user": {
+          "id": "300000000000000002",
+          "username": "ann",
+          "global_name": "Ann",
+          "avatar": null,
+          "discriminator": "0",
+          "public_flags": 0
+        },
+        "roles": [],
+        "permissions": "0",
+        "nick": null,
+        "joined_at": "2020-01-01T00:00:00.000000+00:00",
+        "deaf": false,
+        "mute": false,
+        "flags": 0
+      },
+      "locale": "en-US",
+      "id": "140000000000000001",
+      "guild_locale": "en-US",
+      "guild_id": "100000000000000001",
+      "entitlements": [],
+      "context": 0,
+      "channel_id": "110000000000000001",
+      "application_id": "150000000000000001",
+      "app_permissions": "0",
+      "authorizing_integration_owners": {
+        "0": "100000000000000001"
+      },
+      "data": {
+        "type": 1,
+        "name": "command",
+        "id": "160000000000000002",
+        "options": [
+          {
+            "type": 1,
+            "name": "get",
+            "options": [
+              {
+                "type": 3,
+                "name": "name",
+                "value": "dance"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "expected": {
+      "serverId": "100000000000000001",
+      "senderId": "300000000000000002",
+      "interactionId": "140000000000000001",
+      "token": "synthetic-interaction-token",
+      "command": {
+        "_tag": "CommandRun",
+        "name": "dance",
+        "values": "",
+        "silentIfMissing": false
+      }
+    }
+  },
+  {
+    "case": "/command add",
+    "payload": {
+      "version": 1,
+      "type": 2,
+      "token": "synthetic-interaction-token",
+      "member": {
+        "user": {
+          "id": "300000000000000002",
+          "username": "ann",
+          "global_name": "Ann",
+          "avatar": null,
+          "discriminator": "0",
+          "public_flags": 0
+        },
+        "roles": [],
+        "permissions": "0",
+        "nick": null,
+        "joined_at": "2020-01-01T00:00:00.000000+00:00",
+        "deaf": false,
+        "mute": false,
+        "flags": 0
+      },
+      "locale": "en-US",
+      "id": "140000000000000001",
+      "guild_locale": "en-US",
+      "guild_id": "100000000000000001",
+      "entitlements": [],
+      "context": 0,
+      "channel_id": "110000000000000001",
+      "application_id": "150000000000000001",
+      "app_permissions": "0",
+      "authorizing_integration_owners": {
+        "0": "100000000000000001"
+      },
+      "data": {
+        "type": 1,
+        "name": "command",
+        "id": "160000000000000002",
+        "options": [
+          {
+            "type": 1,
+            "name": "add",
+            "options": [
+              {
+                "type": 3,
+                "name": "name",
+                "value": "dance"
+              },
+              {
+                "type": 3,
+                "name": "text",
+                "value": " https://example.com/d.gif "
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "expected": {
+      "serverId": "100000000000000001",
+      "senderId": "300000000000000002",
+      "interactionId": "140000000000000001",
+      "token": "synthetic-interaction-token",
+      "command": {
+        "_tag": "CommandAdd",
+        "name": "dance",
+        "text": "https://example.com/d.gif"
+      }
+    }
+  },
+  {
+    "case": "/command delete",
+    "payload": {
+      "version": 1,
+      "type": 2,
+      "token": "synthetic-interaction-token",
+      "member": {
+        "user": {
+          "id": "300000000000000002",
+          "username": "ann",
+          "global_name": "Ann",
+          "avatar": null,
+          "discriminator": "0",
+          "public_flags": 0
+        },
+        "roles": [],
+        "permissions": "0",
+        "nick": null,
+        "joined_at": "2020-01-01T00:00:00.000000+00:00",
+        "deaf": false,
+        "mute": false,
+        "flags": 0
+      },
+      "locale": "en-US",
+      "id": "140000000000000001",
+      "guild_locale": "en-US",
+      "guild_id": "100000000000000001",
+      "entitlements": [],
+      "context": 0,
+      "channel_id": "110000000000000001",
+      "application_id": "150000000000000001",
+      "app_permissions": "0",
+      "authorizing_integration_owners": {
+        "0": "100000000000000001"
+      },
+      "data": {
+        "type": 1,
+        "name": "command",
+        "id": "160000000000000002",
+        "options": [
+          {
+            "type": 1,
+            "name": "delete",
+            "options": [
+              {
+                "type": 3,
+                "name": "name",
+                "value": "dance"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "expected": {
+      "serverId": "100000000000000001",
+      "senderId": "300000000000000002",
+      "interactionId": "140000000000000001",
+      "token": "synthetic-interaction-token",
+      "command": {
+        "_tag": "CommandDelete",
+        "name": "dance"
+      }
+    }
   }
 ]

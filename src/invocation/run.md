@@ -3,8 +3,12 @@
 `runInvocation` is the one path every Invocation and, later, every button click takes, for both
 Prefix and Slash. Handlers never see the Invocation kind.
 
-- **The copy rule runs first,** before the Slash defer: a public `deferReply` cannot become
-  ephemeral, so the maintenance reply has to be the first response.
+- **`isInvocation` runs first:** a `!word` that names no Custom Command is not an Invocation, so
+  it gets no reply, no log line, and on a copy no maintenance reply. When the lookup itself fails,
+  the `!word` is treated as normal chat and a warning is logged: during a database outage the bot
+  stays quiet on chat instead of alerting on every `!lol`.
+- **Then the copy rule,** before the Slash defer: a public `deferReply` cannot become ephemeral,
+  so the maintenance reply has to be the first response.
 - **Expected errors are `ExpectedError` failures that carry their reply.** The runner sends the
   reply and logs `outcome="expected error"`. Every other failure is unexpected: the member sees
   only the ref, the cause goes to the log at `Error`, and the alert carries the error tag and the

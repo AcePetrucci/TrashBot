@@ -125,9 +125,50 @@ const quoteCommand = (subcommand: string, values: Values) => {
   return null;
 };
 
+const text = (values: Values, name: string) => {
+  const value = values[name];
+
+  if (typeof value !== "string") {
+    return null;
+  }
+
+  return value.trim();
+};
+
+const customCommand = (subcommand: string, values: Values) => {
+  const name = text(values, "name");
+
+  if (name === null) {
+    return null;
+  }
+
+  if (subcommand === "get") {
+    return {
+      _tag: "CommandRun",
+      name,
+      values: text(values, "args") ?? "",
+      silentIfMissing: false,
+    } satisfies BotCommand;
+  }
+
+  if (subcommand === "add") {
+    return { _tag: "CommandAdd", name, text: text(values, "text") ?? "" } satisfies BotCommand;
+  }
+
+  if (subcommand === "delete") {
+    return { _tag: "CommandDelete", name } satisfies BotCommand;
+  }
+
+  return null;
+};
+
 const slashCommand = (name: string, subcommand: string, values: Values) => {
   if (name === "quote") {
     return quoteCommand(subcommand, values);
+  }
+
+  if (name === "command") {
+    return customCommand(subcommand, values);
   }
 
   return null;

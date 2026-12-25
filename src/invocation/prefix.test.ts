@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import { parsePrefix, splitPrefix } from "./prefix.ts";
+import { BOT_COMMAND_NAMES } from "./BotCommand.ts";
+import { parsePrefix, prefixNames, splitPrefix } from "./prefix.ts";
 
 describe("parsePrefix", () => {
   it.each([
@@ -50,6 +51,36 @@ describe("parsePrefix", () => {
     ["!dquote twelve", { _tag: "Usage", of: "QuoteDelete" }],
     ["!dquote 12 13", { _tag: "Usage", of: "QuoteDelete" }],
     ["!dquote 1e2", { _tag: "Usage", of: "QuoteDelete" }],
+    ["!quotes", { _tag: "CommandRun", name: "quotes", values: "", silentIfMissing: true }],
+    ["!quoteX 1", { _tag: "CommandRun", name: "quotex", values: "1", silentIfMissing: true }],
+    [
+      "!constructor",
+      { _tag: "CommandRun", name: "constructor", values: "", silentIfMissing: true },
+    ],
+    [
+      "!Slap Big John, Ann",
+      { _tag: "CommandRun", name: "slap", values: "Big John, Ann", silentIfMissing: true },
+    ],
+    ["!dance\nmore", { _tag: "CommandRun", name: "dance", values: "more", silentIfMissing: true }],
+    [
+      "!addcommand dance - https://example.com/dance.gif",
+      { _tag: "CommandAdd", name: "dance", text: "https://example.com/dance.gif" },
+    ],
+    [
+      "!AddCommand Dance  -  line one\nline two ",
+      { _tag: "CommandAdd", name: "Dance", text: "line one\nline two" },
+    ],
+    ["!addcommand\ndance - a - b", { _tag: "CommandAdd", name: "dance", text: "a - b" }],
+    ["!addcommand dance -\ntext", { _tag: "Usage", of: "CommandAdd" }],
+    ["!addcommand dance foo - text", { _tag: "Usage", of: "CommandAdd" }],
+    ["!addcommand dance - ", { _tag: "Usage", of: "CommandAdd" }],
+    ["!addcommand dance", { _tag: "Usage", of: "CommandAdd" }],
+    ["!addcommand", { _tag: "Usage", of: "CommandAdd" }],
+    ["!addcommand dance-text", { _tag: "Usage", of: "CommandAdd" }],
+    ["!dcommand dance", { _tag: "CommandDelete", name: "dance" }],
+    ["!delcommand  Dance ", { _tag: "CommandDelete", name: "Dance" }],
+    ["!dcommand", { _tag: "Usage", of: "CommandDelete" }],
+    ["!dcommand a b", { _tag: "Usage", of: "CommandDelete" }],
     ["!quoteratio", { _tag: "QuoteRatio", memberId: null }],
     ["!quoteratio for me please", { _tag: "QuoteRatio", memberId: null }],
     ["!quoteratio <@200000000000000001>", { _tag: "QuoteRatio", memberId: "200000000000000001" }],
@@ -61,22 +92,12 @@ describe("parsePrefix", () => {
     assert.deepStrictEqual(parsePrefix(content), expected);
   });
 
-  it.each([
-    "quote",
-    "! quote",
-    "!!quote",
-    "!1quote",
-    "!",
-    "",
-    "!quotes",
-    "!quoteX 1",
-    "hello !quote",
-    "!constructor",
-    "!__proto__",
-    "!toString",
-  ])("%j is not a Bot Command", (content) => {
-    assert.isNull(parsePrefix(content));
-  });
+  it.each(["quote", "! quote", "!!quote", "!1quote", "!", "", "hello !quote", "!__proto__"])(
+    "%j is not a Bot Command",
+    (content) => {
+      assert.isNull(parsePrefix(content));
+    },
+  );
 
   it("opens the gate for a letter of any script, and only for a letter", () => {
     assert.deepStrictEqual(splitPrefix("!ação já"), { name: "ação", rest: " já" });
@@ -84,5 +105,11 @@ describe("parsePrefix", () => {
     assert.deepStrictEqual(splitPrefix("!Ça\nva"), { name: "ça", rest: "\nva" });
     assert.isNull(splitPrefix("!1abc"));
     assert.isNull(splitPrefix("!_abc"));
+  });
+
+  it("parses only names that a Custom Command may not take", () => {
+    for (const name of prefixNames()) {
+      assert.isTrue(BOT_COMMAND_NAMES.has(name), name);
+    }
   });
 });

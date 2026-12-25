@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import { Effect, Layer, Ref } from "effect";
-import { handle } from "../commands/handle.ts";
+import { Effect, Ref } from "effect";
+import { handle, isInvocation } from "../botCommands/handle.ts";
 import type { BotCommand } from "../invocation/BotCommand.ts";
 import { runInvocation } from "../invocation/run.ts";
 import { bot, input, replies, SERVER, TestDiscord, testLayer } from "../invocation/testing.ts";
@@ -27,7 +27,7 @@ const withAnn = Effect.gen(function* () {
 
 const invoke = (command: BotCommand) =>
   Effect.gen(function* () {
-    yield* runInvocation(handle)(yield* input(command));
+    yield* runInvocation(handle, isInvocation)(yield* input(command));
     const sent = yield* replies;
 
     return sent[sent.length - 1]?.embeds?.[0];
@@ -37,7 +37,7 @@ const run = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
   Effect.gen(function* () {
     yield* withAnn;
     return yield* effect;
-  }).pipe(Effect.provide(Quotes.layer.pipe(Layer.provideMerge(testLayer()))));
+  }).pipe(Effect.provide(testLayer()));
 
 describe("!quote", () => {
   it.effect("shows a Quote with its Author's name, avatar and saved time", () =>

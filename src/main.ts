@@ -2,7 +2,7 @@ import { NodeRuntime } from "@effect/platform-node";
 import { DiscordREST } from "dfx";
 import { Deferred, Effect, Layer, Logger, References } from "effect";
 import { Alert } from "./alert/Alert.ts";
-import { handle } from "./commands/handle.ts";
+import { handle, isInvocation } from "./botCommands/handle.ts";
 import { AppConfig } from "./config/AppConfig.ts";
 import { BotUser } from "./invocation/Invocation.ts";
 import {
@@ -47,7 +47,7 @@ const connected = (applicationId: string) =>
     const config = yield* AppConfig;
 
     return yield* Effect.gen(function* () {
-      yield* listen(runInvocation(handle));
+      yield* listen(runInvocation(handle, isInvocation));
       yield* registerSlashCommands(applicationId).pipe(Effect.forkScoped);
       yield* awaitReady(ready).pipe(refuse("refusal:ready"));
       yield* Effect.logInfo("started");

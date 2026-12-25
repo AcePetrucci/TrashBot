@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
-import { Effect, Layer, Logger, Ref } from "effect";
+import { Effect, Logger, Ref } from "effect";
 import { SqlClient } from "effect/sql";
-import { handle } from "../commands/handle.ts";
+import { handle, isInvocation } from "../botCommands/handle.ts";
 import { Quotes } from "../persistence/Quotes.ts";
 import { runInvocation } from "./run.ts";
 import {
@@ -25,7 +25,7 @@ const capture = (lines: Array<string>) =>
   ]);
 
 const run = <A, E, R>(effect: Effect.Effect<A, E, R>, kind: "production" | "copy" = "production") =>
-  effect.pipe(Effect.provide(Quotes.layer.pipe(Layer.provideMerge(testLayer(kind)))));
+  effect.pipe(Effect.provide(testLayer(kind)));
 
 describe("runInvocation", () => {
   it.effect("on a copy answers only the owner; everyone else gets the maintenance reply", () =>
@@ -35,12 +35,18 @@ describe("runInvocation", () => {
         const quotes = yield* Quotes;
         yield* quotes.add({ serverId: SERVER, authorId: OWNER, text: "hello" });
 
-        yield* runInvocation(handle)(yield* input({ _tag: "QuoteRandom" }, { senderId: MEMBER }));
+        yield* runInvocation(
+          handle,
+          isInvocation,
+        )(yield* input({ _tag: "QuoteRandom" }, { senderId: MEMBER }));
         const maintenance = yield* Ref.get(test.maintenance);
         assert.strictEqual(maintenance[0]?.embeds?.[0]?.description, "TrashBot is in maintenance.");
         assert.deepStrictEqual(yield* replies, []);
 
-        yield* runInvocation(handle)(yield* input({ _tag: "QuoteRandom" }, { senderId: OWNER }));
+        yield* runInvocation(
+          handle,
+          isInvocation,
+        )(yield* input({ _tag: "QuoteRandom" }, { senderId: OWNER }));
         assert.strictEqual((yield* replies)[0]?.embeds?.[0]?.title, "#1: hello");
         assert.strictEqual((yield* Ref.get(test.maintenance)).length, 1);
       }),
@@ -57,14 +63,16 @@ describe("runInvocation", () => {
           const quotes = yield* Quotes;
           yield* quotes.add({ serverId: SERVER, authorId: OWNER, text: "hello" });
 
-          yield* runInvocation(handle)(
-            yield* input({ _tag: "QuoteRandom" }, { senderId: MEMBER, kind: "slash" }),
-          );
+          yield* runInvocation(
+            handle,
+            isInvocation,
+          )(yield* input({ _tag: "QuoteRandom" }, { senderId: MEMBER, kind: "slash" }));
           assert.deepStrictEqual(yield* Ref.get(test.events), ["maintenance"]);
 
-          yield* runInvocation(handle)(
-            yield* input({ _tag: "QuoteRandom" }, { senderId: OWNER, kind: "slash" }),
-          );
+          yield* runInvocation(
+            handle,
+            isInvocation,
+          )(yield* input({ _tag: "QuoteRandom" }, { senderId: OWNER, kind: "slash" }));
           assert.deepStrictEqual(yield* Ref.get(test.events), ["maintenance", "begin", "reply"]);
         }),
         "copy",
@@ -77,7 +85,10 @@ describe("runInvocation", () => {
         const quotes = yield* Quotes;
         yield* quotes.add({ serverId: SERVER, authorId: OWNER, text: "hello" });
 
-        yield* runInvocation(handle)(yield* input({ _tag: "QuoteRandom" }, { senderId: MEMBER }));
+        yield* runInvocation(
+          handle,
+          isInvocation,
+        )(yield* input({ _tag: "QuoteRandom" }, { senderId: MEMBER }));
         assert.strictEqual((yield* replies)[0]?.embeds?.[0]?.title, "#1: hello");
       }),
     ),
@@ -92,9 +103,10 @@ describe("runInvocation", () => {
         const test = yield* TestDiscord;
         yield* sql`DROP TABLE quotes`;
 
-        yield* runInvocation(handle)(
-          yield* input({ _tag: "QuoteSearch", words: SENTINEL }, { kind: "slash" }),
-        );
+        yield* runInvocation(
+          handle,
+          isInvocation,
+        )(yield* input({ _tag: "QuoteSearch", words: SENTINEL }, { kind: "slash" }));
 
         const reply = (yield* replies)[0]?.embeds?.[0]?.description ?? "";
         const ref = /\(ref ([a-z0-9]{5})\)$/u.exec(reply)?.[1];
@@ -132,9 +144,10 @@ describe("runInvocation", () => {
         const test = yield* TestDiscord;
         yield* sql`DROP TABLE quotes`;
 
-        yield* runInvocation(handle)(
-          yield* input({ _tag: "QuoteAdd", words: SENTINEL, authorId: OWNER }),
-        );
+        yield* runInvocation(
+          handle,
+          isInvocation,
+        )(yield* input({ _tag: "QuoteAdd", words: SENTINEL, authorId: OWNER }));
 
         const alert = (yield* Ref.get(test.posts))[0]?.message.content ?? "";
         assert.include(alert, "`invocation:SqlError`");
@@ -163,7 +176,10 @@ describe("runInvocation", () => {
 
     return run(
       Effect.gen(function* () {
-        yield* runInvocation(handle)(yield* input({ _tag: "QuoteByNumber", number: 3 }));
+        yield* runInvocation(
+          handle,
+          isInvocation,
+        )(yield* input({ _tag: "QuoteByNumber", number: 3 }));
         const line = lines.find((entry) => entry.includes("message=invocation")) ?? "";
 
         assert.include(line, "level=INFO");
