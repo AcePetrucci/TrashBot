@@ -90,13 +90,13 @@ A placeholder is `${…}` anywhere in the text, joined to other characters or no
 ### Quote embed
 
 - The author line is the Author's Server name and avatar. The text is `#12: words`. The timestamp is when the Quote was saved.
-- The text is the title when it is shorter than 256 characters, else the description. This fixes B01, where 256 put it in both.
+- The text is the title when it is shorter than 256 characters and has no mention, else the description. This fixes B01, where 256 put it in both. A title shows a mention raw (Ace's real-Server check, 2026-12-25).
 - **Cap: 4000 characters** of words. Today v1 has no cap: a Slash Quote over 4096 is saved, then Discord rejects the embed, and the member sees "Could not add quote" (a new bug, **B39**). The rejected option was a 240 cap with the title always.
 - **`[REDACTED]` exactly as in v1** (Ace): an Author who left shows as `[REDACTED]` with the bot avatar, and a Deleted Quote's text shows as `#12: [REDACTED]`. Each is independent of the other. The bot fetches the member only. Rejected: the user's global name for an Author who left.
 
 ### Custom Command embed
 
-- The author line is `Command: !name` with the Server icon. The timestamp is the creation time. The text is the **title** when it is shorter than 256 characters, as in v1, else the description (4096 characters). This fixes B32. Ace, 2026-12-25, after the first real-Server checks: the description-only rule lost v1's large bold text, so v2 takes the Quote rule. Of the 161 migrated Custom Commands, 54 are one image link and 26 are one other link; of the other 81, 76 are titles and 5 are descriptions (2026-12-25). A text that an attachment link refresh makes 256 characters or longer moves to the description at send time.
+- The author line is `Command: !name` with the Server icon. The timestamp is the creation time. The text is the **title** when it is shorter than 256 characters and has no user, role or channel mention, as in v1, else the description (4096 characters). A title shows a mention as raw `<@…>` (Ace's real-Server check, 2026-12-25: 1 Custom Command and 6 live Quotes have one). This fixes B32. Ace, 2026-12-25, after the first real-Server checks: the description-only rule lost v1's large bold text, so v2 takes the Quote rule. Of the 161 migrated Custom Commands, 54 are one image link and 26 are one other link; of the other 81, 76 are titles and 5 are descriptions (2026-12-25). A text that an attachment link refresh makes 256 characters or longer moves to the description at send time.
 - When the whole text is one URL whose path ends in `.png`, `.jpg`, `.jpeg`, `.gif` or `.webp` (any case, query ignored), it is the embed image. This replaces v1's substring test (B31).
 - **The one exception:** a text that is one URL but not a direct image (the 16 tenor pages, the 6 YouTube links) goes out as plain content with no embed. Discord never previews a link inside an embed, so its own preview is the only way to make the GIF or video play.
 - **Cap: 4096 characters.** A Creator who left shows as `[REDACTED]`, as in v1.

@@ -38,14 +38,26 @@ describe("!<name>", () => {
   it.effect("answers with the Custom Command embed", () =>
     run(
       Effect.gen(function* () {
-        yield* seed("Dance", "**moves** <@1>");
+        yield* seed("Dance", "**moves** <:party:123>");
         const embed = yield* embedOf(runCommand("dance"));
 
         assert.deepStrictEqual(embed, {
           author: { name: "Command: !Dance", iconUrl: ICON },
           timestamp: "1970-01-01T00:00:00.000Z",
-          title: "**moves** <@1>",
+          title: "**moves** <:party:123>",
         });
+      }),
+    ),
+  );
+
+  it.effect("puts a filled text with a mention in the description", () =>
+    run(
+      Effect.gen(function* () {
+        yield* seed("slap", "${who} slaps ${target}");
+        const embed = yield* embedOf(runCommand("slap", "Big John, <@1>"));
+
+        assert.strictEqual(embed?.description, "Big John slaps <@1>");
+        assert.isUndefined(embed?.title);
       }),
     ),
   );

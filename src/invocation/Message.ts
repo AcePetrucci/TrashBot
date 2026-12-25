@@ -44,10 +44,16 @@ export const embedMessage = (embed: Embed): Message => ({ embeds: [embed] });
 const TITLE_LIMIT = 256;
 export const DESCRIPTION_LIMIT = 4096;
 
+const MENTION = /<@[!&]?\d+>|<#\d+>/u;
+
 export const textPlacement = (text: string) => {
-  if (text.length < TITLE_LIMIT) {
-    return { title: text };
+  if (MENTION.test(text)) {
+    return { description: text };
   }
 
-  return { description: text };
+  if (text.length >= TITLE_LIMIT) {
+    return { description: text };
+  }
+
+  return { title: text };
 };

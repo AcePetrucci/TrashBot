@@ -70,6 +70,20 @@ describe("!quote", () => {
     ),
   );
 
+  it.effect.each(["<@1>", "<@!2>", "<@&3>", "<#4>"])(
+    "puts a text with the mention %s in the description",
+    (mention) =>
+      run(
+        Effect.gen(function* () {
+          yield* seed([`thanks ${mention}`]);
+          const embed = yield* invoke({ _tag: "QuoteByNumber", number: 1 });
+
+          assert.strictEqual(embed?.description, `#1: thanks ${mention}`);
+          assert.isUndefined(embed?.title);
+        }),
+      ),
+  );
+
   it.effect("shows a Deleted Quote and an Author who left as [REDACTED], independently", () =>
     run(
       Effect.gen(function* () {
