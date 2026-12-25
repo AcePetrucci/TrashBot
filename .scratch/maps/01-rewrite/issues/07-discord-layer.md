@@ -26,7 +26,7 @@ Resolved with Ace, 2026-12-25 (grilling).
 - **Intents:** `Guilds`, `GuildMessages`, `MessageContent`. Nothing else.
   - No `GuildMembers`: a REST fetch of one member does not need it, and `!quoteratio` takes the member from the message's mentions.
   - No `DirectMessages`: the bot is Server-only. Slash command definitions set `contexts` to guild only. This fixes B38.
-  - Ace turns on the Message Content toggle in the Developer Portal before the first v2 start. The bot is in fewer than 100 Servers, so this needs no verification.
+  - The Message Content toggle in the Developer Portal is already on (Ace, 2026-12-25). The bot is in fewer than 100 Servers, so it needs no verification.
 - **Slash registration: one bulk global `PUT` on every start**, dev mode included. dfx's `InteractionsRegistry` does this by default. A failure is logged and does not block the start. The live definitions then always match the code that runs: the local bot's during a dev session, production's after the hand-back. This fixes B36. It replaces the map's earlier note "register on deploy, not on every start".
 - **Transport: gateway only.** Interactions arrive on the same gateway connection as Prefix messages. There is no HTTP interactions endpoint, so the Fly Machine has no public port and no signature check.
 - **Cache.**
