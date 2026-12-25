@@ -1,0 +1,19 @@
+app = "trashbot"
+primary_region = "iad"
+
+[build]
+dockerfile = "Dockerfile"
+
+[env]
+OWNER_ID = ""
+BACKUP_CHANNEL_ID = ""
+ALERT_CHANNEL_ID = ""
+BOT_STATUS = "!trash for help"
+
+[[restart]]
+policy = "on-failure"
+retries = 10
+
+[[vm]]
+size = "shared-cpu-1x"
+memory = "256mb"

@@ -15,7 +15,10 @@
     "db:dump": "node --env-file=.env scripts/db.ts dump",
     "db:restore": "node --env-file=.env scripts/db.ts restore",
     "db:copy": "node --env-file=.env scripts/db.ts copy",
-    "migrate-v1": "node --env-file=.env scripts/migrate-v1/main.ts"
+    "migrate-v1": "node --env-file=.env scripts/migrate-v1/main.ts",
+    "dev": "node --env-file=.env scripts/dev.ts",
+    "prod:stop": "node scripts/prod.ts stop",
+    "prod:start": "node scripts/prod.ts start"
   },
   "dependencies": {
     "@effect/platform-node": "4.2.2",
