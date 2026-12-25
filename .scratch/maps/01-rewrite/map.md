@@ -3,7 +3,7 @@
 Label: `wayfinder:map`
 
 Charted: 2026-12-25T12:14-03:00
-Last worked: 2026-12-25T14:58-03:00
+Last worked: 2026-12-25T15:07-03:00
 
 ## Destination
 
@@ -42,6 +42,7 @@ A build-ready spec for one TypeScript project on Effect v4 that replaces both Tr
 - [Bot Command catalogue](issues/11-bot-command-catalogue.md): Every v1 Bot Command stays with its names, plus `!delquote`, `!delcommand` and help under `!trash` / `/trash`. Replies are embeds without a Prefix loading message, `[REDACTED]` shows as in v1, and **Author** replaces Speaker (`author_id`).
 - [Discord attachment links in Custom Commands](issues/12-discord-attachment-links.md): No file is lost. All 32 stored attachment links return 404, but Discord's undocumented refresh endpoint gives a working 24-hour link for each, without channel access; the 5 media-proxy links work as stored.
 - [Migration and cutover](issues/13-migration-and-cutover.md): Atlas is frozen (both Heroku dynos are off), so a script in the rewrite repo migrates a fresh snapshot into Turso as soon as the data slice exists, and the go-live comes later. Fixes go forward only. Texts migrate unchanged, and the bot refreshes attachment links at send time.
+- [Dev workflow](issues/14-dev-workflow.md): `pnpm dev` stops production, runs the bot in watch mode, and starts production again on exit. The bot never migrates: `pnpm db:migrate` dumps first, and the bot refuses a schema that does not match its code. On a copy, the bot answers only Ace.
 
 ## Not yet specified
 
