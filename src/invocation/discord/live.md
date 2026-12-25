@@ -24,7 +24,10 @@ The only dfx code. Everything outside `src/invocation/discord/` talks to Discord
   stored link and logs a warning with the error tag only (the URLs are Custom Command text). A
   fresh link is about 100 characters longer, so a lone title that reaches 256 characters moves to
   the description (`withFreshLinks` in `src/invocation/links.ts`); a title beside a description
-  is a heading and stays.
+  is a heading and stays. A description that fresh links make longer than 4096 is cut again with
+  `…`. A link directly followed by `…` is treated as cut short (a list entry at 250, a Custom
+  Command at 4096): it is left out of the request, so one broken link cannot fail the refresh
+  of the others, and it stays as it is.
 - **A file post** (the weekly dump) goes through dfx's `withFiles`: the JSON body becomes the
   multipart `payload_json` and the file `files[0]`. The dump post has no text and no embed.
 - **A button click** (`fromComponent`) has no defer, because the answer is the edit itself: a page

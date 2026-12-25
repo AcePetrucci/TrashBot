@@ -1,4 +1,5 @@
-import { textPlacement, type Embed, type Message } from "./Message.ts";
+import { DESCRIPTION_LIMIT, textPlacement, type Embed, type Message } from "./Message.ts";
+import { CUT_MARK, cutText } from "./text.ts";
 
 const ATTACHMENT_LINK =
   /https?:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/attachments\/[^\s<>()"'…]+/gu;
@@ -18,11 +19,14 @@ const embedTexts = (embed: Embed) => [
   ...(embed.fields ?? []).map((field) => field.value),
 ];
 
+const wholeLinks = (text: string) =>
+  [...text.matchAll(ATTACHMENT_LINK)].filter(
+    (match) => text[match.index + match[0].length] !== CUT_MARK,
+  );
+
 export const attachmentLinks = (message: Message) => {
   const texts = [message.content, ...(message.embeds ?? []).flatMap(embedTexts)];
-  const links = texts.flatMap((text) =>
-    text === undefined ? [] : [...text.matchAll(ATTACHMENT_LINK)],
-  );
+  const links = texts.flatMap((text) => (text === undefined ? [] : wholeLinks(text)));
 
   return [...new Set(links.map((match) => splitTrailing(match[0]).link))];
 };
@@ -42,11 +46,19 @@ const replaceIn = (text: string | undefined, fresh: ReadonlyMap<string, string>)
   return replaceLinks(text, fresh);
 };
 
+const freshDescription = (description: string | undefined, fresh: ReadonlyMap<string, string>) => {
+  if (description === undefined) {
+    return undefined;
+  }
+
+  return cutText(replaceLinks(description, fresh), DESCRIPTION_LIMIT);
+};
+
 const freshEmbed = (embed: Embed, fresh: ReadonlyMap<string, string>) => {
   const refreshed = {
     ...embed,
     title: replaceIn(embed.title, fresh),
-    description: replaceIn(embed.description, fresh),
+    description: freshDescription(embed.description, fresh),
     imageUrl: replaceIn(embed.imageUrl, fresh),
     fields: embed.fields?.map((field) => ({ ...field, value: replaceLinks(field.value, fresh) })),
   };
