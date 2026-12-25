@@ -1,0 +1,102 @@
+[
+  {
+    "_id": {
+      "$oid": "000000000000000000000001"
+    },
+    "guildID": "900000000000000001",
+    "authorID": "800000000000000001",
+    "quote": "first words",
+    "deleted": false,
+    "indexNum": {
+      "$numberInt": "1"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1600000001000"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000002"
+    },
+    "guildID": "900000000000000001",
+    "authorID": "800000000000000002",
+    "quote": " spaced out ",
+    "deleted": false,
+    "indexNum": {
+      "$numberInt": "3"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1600000002000"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000003"
+    },
+    "guildID": "900000000000000001",
+    "authorID": "800000000000000001",
+    "quote": "second words",
+    "deleted": true,
+    "indexNum": {
+      "$numberInt": "2"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1600000003000"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000004"
+    },
+    "guildID": "900000000000000002",
+    "authorID": "800000000000000003",
+    "quote": "other server",
+    "deleted": false,
+    "indexNum": {
+      "$numberInt": "1"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1600000004000"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "000000000000000000000005"
+    },
+    "guildID": "900000000000000002",
+    "authorID": "800000000000000001",
+    "quote": "deleted highest",
+    "deleted": true,
+    "indexNum": {
+      "$numberInt": "2"
+    },
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1600000005000"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  }
+]
