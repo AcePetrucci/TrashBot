@@ -1,0 +1,8 @@
+pre-commit:
+  jobs:
+    - name: format
+      glob: "*.{ts,json,md,yml,yaml}"
+      run: pnpm exec oxfmt --check {staged_files}
+    - name: lint
+      glob: "*.ts"
+      run: pnpm exec effect-tsgo oxlint --type-aware {staged_files}
