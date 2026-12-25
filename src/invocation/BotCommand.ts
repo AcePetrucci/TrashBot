@@ -1,3 +1,5 @@
+export type ListName = "quotes" | "commands";
+
 export type BotCommand =
   | { readonly _tag: "QuoteRandom" }
   | { readonly _tag: "QuoteByNumber"; readonly number: number }
@@ -14,12 +16,16 @@ export type BotCommand =
   | { readonly _tag: "CommandAdd"; readonly name: string; readonly text: string }
   | { readonly _tag: "CommandDelete"; readonly name: string }
   | { readonly _tag: "Help" }
+  | { readonly _tag: "List"; readonly list: ListName; readonly page: number }
+  | { readonly _tag: "ListExport"; readonly list: ListName }
   | {
       readonly _tag: "Usage";
       readonly of: "QuoteAdd" | "QuoteDelete" | "CommandAdd" | "CommandDelete";
     };
 
-const names: Record<Exclude<BotCommand["_tag"], "Usage">, string> = {
+const listNames: Record<ListName, string> = { quotes: "quote.list", commands: "command.list" };
+
+const names: Record<Exclude<BotCommand["_tag"], "Usage" | "List" | "ListExport">, string> = {
   QuoteRandom: "quote.random",
   QuoteByNumber: "quote.number",
   QuoteSearch: "quote.search",
@@ -35,6 +41,14 @@ const names: Record<Exclude<BotCommand["_tag"], "Usage">, string> = {
 export const botCommandName = (command: BotCommand) => {
   if (command._tag === "Usage") {
     return names[command.of];
+  }
+
+  if (command._tag === "List") {
+    return listNames[command.list];
+  }
+
+  if (command._tag === "ListExport") {
+    return `${listNames[command.list]}.export`;
   }
 
   return names[command._tag];

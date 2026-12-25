@@ -119,6 +119,8 @@ const parsers = new Map<string, (argument: string) => BotCommand>([
   ["dcommand", parseDeleteCommand],
   ["delcommand", parseDeleteCommand],
   ["trash", () => ({ _tag: "Help" }) satisfies BotCommand],
+  ["quotelist", () => ({ _tag: "List", list: "quotes", page: 0 }) satisfies BotCommand],
+  ["commandlist", () => ({ _tag: "List", list: "commands", page: 0 }) satisfies BotCommand],
 ]);
 
 const HELP_FLAG = "-h";

@@ -24,3 +24,7 @@ The only dfx code. Everything outside `src/invocation/discord/` talks to Discord
   stored link and logs a warning with the error tag only (the URLs are Custom Command text).
 - **A file post** (the weekly dump) goes through dfx's `withFiles`: the JSON body becomes the
   multipart `payload_json` and the file `files[0]`. The dump post has no text and no embed.
+- **A button click** (`fromComponent`) has no defer, because the answer is the edit itself: a page
+  is `UPDATE_MESSAGE` (type 7); Export is a new ephemeral message (type 4) with the file, through
+  `withFiles` and `attachments: [{ id: "0", filename }]`; an unexpected error is a new public
+  message (type 4) with the ref; the maintenance reply is ephemeral.

@@ -84,6 +84,33 @@ const make = Effect.gen(function* () {
       sql`SELECT MAX(number) AS highest FROM quotes WHERE server_id = ${serverId}`,
   });
 
+  const PageRequest = Schema.Struct({
+    serverId: Schema.String,
+    offset: Schema.Int,
+    limit: Schema.Int,
+  });
+
+  const findPage = SqlSchema.findAll({
+    Request: PageRequest,
+    Result: Quote,
+    execute: ({ serverId, offset, limit }) => sql`
+      SELECT * FROM quotes WHERE server_id = ${serverId}
+      ORDER BY number LIMIT ${limit} OFFSET ${offset}
+    `,
+  });
+
+  const findAll = SqlSchema.findAll({
+    Request: Schema.String,
+    Result: Quote,
+    execute: (serverId) => sql`SELECT * FROM quotes WHERE server_id = ${serverId} ORDER BY number`,
+  });
+
+  const countAll = SqlSchema.findOne({
+    Request: Schema.String,
+    Result: Count,
+    execute: (serverId) => sql`SELECT COUNT(*) AS count FROM quotes WHERE server_id = ${serverId}`,
+  });
+
   const pick = (quotes: ReadonlyArray<Quote>) => Random.choice(quotes).pipe(Effect.option);
 
   const random = Effect.fn("Quotes.random")(function* (serverId: string) {
@@ -146,7 +173,23 @@ const make = Effect.gen(function* () {
     );
   });
 
-  return { random, search, byNumber, liveCount, ratio, add, remove };
+  const page = Effect.fn("Quotes.page")(function* (
+    serverId: string,
+    offset: number,
+    limit: number,
+  ) {
+    return yield* findPage({ serverId, offset, limit });
+  });
+
+  const all = Effect.fn("Quotes.all")(function* (serverId: string) {
+    return yield* findAll(serverId);
+  });
+
+  const rowCount = Effect.fn("Quotes.rowCount")(function* (serverId: string) {
+    return (yield* countAll(serverId)).count;
+  });
+
+  return { random, search, byNumber, liveCount, ratio, add, remove, page, all, rowCount };
 });
 
 export class Quotes extends Context.Service<Quotes, Effect.Success<typeof make>>()(

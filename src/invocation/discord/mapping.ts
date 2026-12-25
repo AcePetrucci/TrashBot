@@ -1,5 +1,6 @@
 import { Option, Schema } from "effect";
 import type { BotCommand } from "../BotCommand.ts";
+import { fromCustomId } from "../buttons.ts";
 import { parsePrefix } from "../prefix.ts";
 
 const MessageCreate = Schema.Struct({
@@ -91,6 +92,10 @@ const quoteCommand = (subcommand: string, values: Values) => {
     return { _tag: "QuoteRandom" } satisfies BotCommand;
   }
 
+  if (subcommand === "list") {
+    return { _tag: "List", list: "quotes", page: 0 } satisfies BotCommand;
+  }
+
   if (subcommand === "search-by-index" && typeof values["number"] === "number") {
     return { _tag: "QuoteByNumber", number: values["number"] } satisfies BotCommand;
   }
@@ -136,6 +141,10 @@ const text = (values: Values, name: string) => {
 };
 
 const customCommand = (subcommand: string, values: Values) => {
+  if (subcommand === "list") {
+    return { _tag: "List", list: "commands", page: 0 } satisfies BotCommand;
+  }
+
   const name = text(values, "name");
 
   if (name === null) {
@@ -176,6 +185,38 @@ const slashCommand = (name: string, subcommand: string, values: Values) => {
   }
 
   return null;
+};
+
+const ComponentInteraction = Schema.Struct({
+  id: Schema.String,
+  token: Schema.String,
+  type: Schema.Literal(3),
+  guild_id: Schema.String,
+  member: Schema.Struct({ user: Schema.Struct({ id: Schema.String }) }),
+  data: Schema.Struct({ custom_id: Schema.String }),
+});
+
+export const fromComponent = (payload: unknown) => {
+  const decoded = Schema.decodeUnknownOption(ComponentInteraction)(payload);
+
+  if (Option.isNone(decoded)) {
+    return null;
+  }
+
+  const interaction = decoded.value;
+  const command = fromCustomId(interaction.data.custom_id);
+
+  if (command === null) {
+    return null;
+  }
+
+  return {
+    serverId: interaction.guild_id,
+    senderId: interaction.member.user.id,
+    interactionId: interaction.id,
+    token: interaction.token,
+    command,
+  } satisfies SlashInput;
 };
 
 export const fromInteraction = (payload: unknown) => {

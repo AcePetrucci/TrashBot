@@ -188,7 +188,7 @@
     }
   },
   {
-    "case": "a button click",
+    "case": "a button click is no Slash command",
     "payload": {
       "version": 1,
       "type": 3,
@@ -896,6 +896,126 @@
       "token": "synthetic-interaction-token",
       "command": {
         "_tag": "Help"
+      }
+    }
+  },
+  {
+    "case": "/quote list",
+    "payload": {
+      "version": 1,
+      "type": 2,
+      "token": "synthetic-interaction-token",
+      "member": {
+        "user": {
+          "id": "300000000000000002",
+          "username": "ann",
+          "global_name": "Ann",
+          "avatar": null,
+          "discriminator": "0",
+          "public_flags": 0
+        },
+        "roles": [],
+        "permissions": "0",
+        "nick": null,
+        "joined_at": "2020-01-01T00:00:00.000000+00:00",
+        "deaf": false,
+        "mute": false,
+        "flags": 0
+      },
+      "locale": "en-US",
+      "id": "140000000000000001",
+      "guild_locale": "en-US",
+      "guild_id": "100000000000000001",
+      "entitlements": [],
+      "context": 0,
+      "channel_id": "110000000000000001",
+      "application_id": "150000000000000001",
+      "app_permissions": "0",
+      "authorizing_integration_owners": {
+        "0": "100000000000000001"
+      },
+      "data": {
+        "type": 1,
+        "name": "quote",
+        "id": "160000000000000004",
+        "options": [
+          {
+            "type": 1,
+            "name": "list",
+            "options": []
+          }
+        ]
+      }
+    },
+    "expected": {
+      "serverId": "100000000000000001",
+      "senderId": "300000000000000002",
+      "interactionId": "140000000000000001",
+      "token": "synthetic-interaction-token",
+      "command": {
+        "_tag": "List",
+        "list": "quotes",
+        "page": 0
+      }
+    }
+  },
+  {
+    "case": "/command list",
+    "payload": {
+      "version": 1,
+      "type": 2,
+      "token": "synthetic-interaction-token",
+      "member": {
+        "user": {
+          "id": "300000000000000002",
+          "username": "ann",
+          "global_name": "Ann",
+          "avatar": null,
+          "discriminator": "0",
+          "public_flags": 0
+        },
+        "roles": [],
+        "permissions": "0",
+        "nick": null,
+        "joined_at": "2020-01-01T00:00:00.000000+00:00",
+        "deaf": false,
+        "mute": false,
+        "flags": 0
+      },
+      "locale": "en-US",
+      "id": "140000000000000001",
+      "guild_locale": "en-US",
+      "guild_id": "100000000000000001",
+      "entitlements": [],
+      "context": 0,
+      "channel_id": "110000000000000001",
+      "application_id": "150000000000000001",
+      "app_permissions": "0",
+      "authorizing_integration_owners": {
+        "0": "100000000000000001"
+      },
+      "data": {
+        "type": 1,
+        "name": "command",
+        "id": "160000000000000004",
+        "options": [
+          {
+            "type": 1,
+            "name": "list",
+            "options": []
+          }
+        ]
+      }
+    },
+    "expected": {
+      "serverId": "100000000000000001",
+      "senderId": "300000000000000002",
+      "interactionId": "140000000000000001",
+      "token": "synthetic-interaction-token",
+      "command": {
+        "_tag": "List",
+        "list": "commands",
+        "page": 0
       }
     }
   }

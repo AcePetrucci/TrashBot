@@ -44,6 +44,7 @@ export class TestDiscord extends Context.Service<
     readonly members: Ref.Ref<Record<string, Member>>;
     readonly lastMessages: Ref.Ref<Record<string, LastMessage>>;
     readonly failingChannels: Ref.Ref<ReadonlySet<string>>;
+    readonly memberCalls: Ref.Ref<number>;
   }
 >()("trashbot/invocation/testing/TestDiscord") {}
 
@@ -58,6 +59,7 @@ const testDiscord = Layer.effect(
       members: yield* Ref.make<Record<string, Member>>({}),
       lastMessages: yield* Ref.make<Record<string, LastMessage>>({}),
       failingChannels: yield* Ref.make<ReadonlySet<string>>(new Set()),
+      memberCalls: yield* Ref.make(0),
     });
   }),
 );
@@ -69,7 +71,10 @@ const discordApi = Layer.effect(
 
     return DiscordApi.of({
       member: (_serverId, userId) =>
-        Ref.get(test.members).pipe(Effect.map((members) => Option.fromNullishOr(members[userId]))),
+        Ref.update(test.memberCalls, (calls) => calls + 1).pipe(
+          Effect.andThen(Ref.get(test.members)),
+          Effect.map((members) => Option.fromNullishOr(members[userId])),
+        ),
       post: (channelId, message) =>
         Effect.gen(function* () {
           if ((yield* Ref.get(test.failingChannels)).has(channelId)) {
@@ -127,6 +132,10 @@ export const transport = Effect.gen(function* () {
     reply: (message: Message) =>
       Ref.update(test.replies, (replies) => [...replies, message]).pipe(
         Effect.andThen(event("reply")),
+      ),
+    unexpected: (message: Message) =>
+      Ref.update(test.replies, (replies) => [...replies, message]).pipe(
+        Effect.andThen(event("unexpected")),
       ),
     maintenance: (message: Message) =>
       Ref.update(test.maintenance, (messages) => [...messages, message]).pipe(

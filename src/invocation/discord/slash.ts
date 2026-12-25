@@ -46,6 +46,7 @@ export const definitions = [
         description: "Show a member's share of the Quotes",
         options: [{ type: USER, name: "author", description: "Default: you", required: false }],
       },
+      { type: SUB_COMMAND, name: "list", description: "List all Quotes" },
       {
         type: SUB_COMMAND,
         name: "add",
@@ -102,6 +103,7 @@ export const definitions = [
           },
         ],
       },
+      { type: SUB_COMMAND, name: "list", description: "List all Custom Commands" },
       {
         type: SUB_COMMAND,
         name: "add",

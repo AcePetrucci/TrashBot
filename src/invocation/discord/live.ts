@@ -8,9 +8,15 @@ import { Alert } from "../../alert/Alert.ts";
 import type { AppConfig } from "../../config/AppConfig.ts";
 import { Unauthorized } from "../../startup/Refusal.ts";
 import { DiscordApi, DiscordError, Servers, type Transport } from "../Invocation.ts";
-import type { Message } from "../Message.ts";
+import type { Attachment, Message } from "../Message.ts";
 import type { InvocationInput } from "../run.ts";
-import { fromInteraction, fromMessage, type PrefixInput, type SlashInput } from "./mapping.ts";
+import {
+  fromComponent,
+  fromInteraction,
+  fromMessage,
+  type PrefixInput,
+  type SlashInput,
+} from "./mapping.ts";
 import { EPHEMERAL, messagePayload } from "./payload.ts";
 import { makeRefresher, type RefreshLinks } from "./refresh.ts";
 import { definitions } from "./slash.ts";
@@ -23,7 +29,7 @@ const INTENTS =
 
 const UNKNOWN_MEMBER = 10007;
 const UNKNOWN_USER = 10013;
-const { DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE, CHANNEL_MESSAGE_WITH_SOURCE } =
+const { DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE, CHANNEL_MESSAGE_WITH_SOURCE, UPDATE_MESSAGE } =
   Discord.InteractionCallbackTypes;
 
 export class ApplicationId extends Context.Service<ApplicationId, string>()(
@@ -207,11 +213,9 @@ const prefixTransport = (
       })
       .pipe(Effect.asVoid, Effect.mapError(discordError("createMessage")));
 
-  return {
-    begin: Effect.void,
-    reply: (message) => refresh(message).pipe(Effect.flatMap(post)),
-    maintenance: post,
-  };
+  const reply = (message: Message) => refresh(message).pipe(Effect.flatMap(post));
+
+  return { begin: Effect.void, reply, unexpected: reply, maintenance: post };
 };
 
 const slashTransport = (
@@ -219,13 +223,8 @@ const slashTransport = (
   refresh: RefreshLinks,
   applicationId: string,
   input: SlashInput,
-): Transport => ({
-  begin: rest
-    .createInteractionResponse(input.interactionId, input.token, {
-      payload: { type: DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE },
-    })
-    .pipe(Effect.asVoid, Effect.mapError(discordError("createInteractionResponse"))),
-  reply: (message) =>
+): Transport => {
+  const reply = (message: Message) =>
     refresh(message).pipe(
       Effect.flatMap((fresh) =>
         rest.updateOriginalWebhookMessage(applicationId, input.token, {
@@ -234,16 +233,69 @@ const slashTransport = (
       ),
       Effect.asVoid,
       Effect.mapError(discordError("updateOriginalWebhookMessage")),
-    ),
-  maintenance: (message) =>
-    rest
-      .createInteractionResponse(input.interactionId, input.token, {
-        payload: {
-          type: CHANNEL_MESSAGE_WITH_SOURCE,
-          data: { ...messagePayload(message), flags: EPHEMERAL },
-        },
-      })
-      .pipe(Effect.asVoid, Effect.mapError(discordError("createInteractionResponse"))),
+    );
+
+  return {
+    begin: respond(rest, input, { type: DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE }),
+    reply,
+    unexpected: reply,
+    maintenance: (message) => respond(rest, input, ephemeralMessage(message)),
+  };
+};
+
+const respond = (
+  rest: DiscordREST["Service"],
+  input: SlashInput,
+  payload: Discord.CreateInteractionResponseRequest,
+) =>
+  rest
+    .createInteractionResponse(input.interactionId, input.token, { payload })
+    .pipe(Effect.asVoid, Effect.mapError(discordError("createInteractionResponse")));
+
+const ephemeralMessage = (message: Message) => ({
+  type: CHANNEL_MESSAGE_WITH_SOURCE,
+  data: { ...messagePayload(message), flags: EPHEMERAL },
+});
+
+const ephemeralFile = (
+  rest: DiscordREST["Service"],
+  input: SlashInput,
+  message: Message,
+  file: Attachment,
+) =>
+  respond(rest, input, {
+    type: CHANNEL_MESSAGE_WITH_SOURCE,
+    data: {
+      ...messagePayload(message),
+      flags: EPHEMERAL,
+      attachments: [{ id: "0", filename: file.name }],
+    },
+  }).pipe(withFile(rest, message));
+
+const buttonTransport = (
+  rest: DiscordREST["Service"],
+  refresh: RefreshLinks,
+  input: SlashInput,
+): Transport => ({
+  begin: Effect.void,
+  reply: (message) => {
+    if (message.file !== undefined) {
+      return ephemeralFile(rest, input, message, message.file);
+    }
+
+    if (message.ephemeral === true) {
+      return respond(rest, input, ephemeralMessage(message));
+    }
+
+    return refresh(message).pipe(
+      Effect.flatMap((fresh) =>
+        respond(rest, input, { type: UPDATE_MESSAGE, data: messagePayload(fresh) }),
+      ),
+    );
+  },
+  unexpected: (message) =>
+    respond(rest, input, { type: CHANNEL_MESSAGE_WITH_SOURCE, data: messagePayload(message) }),
+  maintenance: (message) => respond(rest, input, ephemeralMessage(message)),
 });
 
 export const listen = <R>(run: (input: InvocationInput) => Effect.Effect<void, never, R>) =>
@@ -271,6 +323,14 @@ export const listen = <R>(run: (input: InvocationInput) => Effect.Effect<void, n
 
     yield* gateway
       .handleDispatch("INTERACTION_CREATE", (interaction) => {
+        const click = fromComponent(interaction);
+
+        if (click !== null) {
+          return safely(
+            run({ kind: "button", ...click, transport: buttonTransport(rest, refresh, click) }),
+          );
+        }
+
         const input = fromInteraction(interaction);
 
         if (input === null) {

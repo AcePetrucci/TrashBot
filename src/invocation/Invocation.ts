@@ -71,7 +71,8 @@ export class Servers extends Context.Service<
 export interface Transport {
   readonly begin: Effect.Effect<void, DiscordError>;
   readonly reply: (message: Message) => Effect.Effect<void, DiscordError>;
+  readonly unexpected: (message: Message) => Effect.Effect<void, DiscordError>;
   readonly maintenance: (message: Message) => Effect.Effect<void, DiscordError>;
 }
 
-export type InvocationKind = "prefix" | "slash";
+export type InvocationKind = "prefix" | "slash" | "button";

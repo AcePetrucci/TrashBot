@@ -1,7 +1,8 @@
 # run
 
-`runInvocation` is the one path every Invocation and, later, every button click takes, for both
-Prefix and Slash. Handlers never see the Invocation kind.
+`runInvocation` is the one path every Invocation (Prefix, Slash) and every button click takes.
+Handlers never see the kind: each kind has its `Transport`, and an unexpected error goes through
+`Transport.unexpected`, which on a click posts a new public message instead of editing the list.
 
 - **`isInvocation` runs first:** a `!word` that names no Custom Command is not an Invocation, so
   it gets no reply, no log line, and on a copy no maintenance reply. When the lookup itself fails,

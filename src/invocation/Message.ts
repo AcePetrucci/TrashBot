@@ -26,7 +26,7 @@ export interface Button {
   readonly disabled: boolean;
 }
 
-export interface File {
+export interface Attachment {
   readonly name: string;
   readonly content: string;
 }
@@ -35,7 +35,8 @@ export interface Message {
   readonly content?: string | undefined;
   readonly embeds?: ReadonlyArray<Embed> | undefined;
   readonly buttons?: ReadonlyArray<Button> | undefined;
-  readonly file?: File | undefined;
+  readonly file?: Attachment | undefined;
+  readonly ephemeral?: boolean | undefined;
 }
 
 export const embedMessage = (embed: Embed): Message => ({ embeds: [embed] });

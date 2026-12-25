@@ -1,12 +1,12 @@
 import type { Bot, ServerInfo } from "../invocation/Invocation.ts";
 import { embedMessage } from "../invocation/Message.ts";
 import { errorReply, serverAuthor } from "../invocation/replies.ts";
+import { cutText } from "../invocation/text.ts";
 import type { CustomCommand } from "../persistence/CustomCommands.ts";
 import { TEXT_LIMIT } from "./rules.ts";
 
 const IMAGE_PATH = /\.(?:png|jpe?g|gif|webp)$/iu;
 const WHITESPACE = /\s/u;
-const HIGH_SURROGATE_END = /[\uD800-\uDBFF]$/u;
 const CONTENT_LIMIT = 2000;
 
 const singleUrl = (text: string) => {
@@ -41,19 +41,7 @@ const linkKind = (text: string) => {
   return "link";
 };
 
-const cut = (text: string) => {
-  if (text.length <= TEXT_LIMIT) {
-    return text;
-  }
-
-  const head = text.slice(0, TEXT_LIMIT - 1);
-
-  if (HIGH_SURROGATE_END.test(head)) {
-    return `${head.slice(0, -1)}…`;
-  }
-
-  return `${head}…`;
-};
+const cut = (text: string) => cutText(text, TEXT_LIMIT);
 
 const commandEmbed = (command: CustomCommand, text: string, server: ServerInfo) => {
   const base = {

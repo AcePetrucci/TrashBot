@@ -1,7 +1,7 @@
 import type { Embed, Message } from "./Message.ts";
 
 const ATTACHMENT_LINK =
-  /https?:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/attachments\/[^\s<>()"']+/gu;
+  /https?:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/attachments\/[^\s<>()"'…]+/gu;
 
 const TRAILING = /[.,;:!?*_~|\]]+$/u;
 

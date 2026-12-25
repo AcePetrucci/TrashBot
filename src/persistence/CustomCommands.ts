@@ -49,6 +49,45 @@ const make = Effect.gen(function* () {
     execute: (row) => sql`INSERT INTO custom_commands ${sql.insert(row)} RETURNING *`,
   });
 
+  const findPage = SqlSchema.findAll({
+    Request: Schema.Struct({ serverId: Schema.String, offset: Schema.Int, limit: Schema.Int }),
+    Result: CustomCommand,
+    execute: ({ serverId, offset, limit }) => sql`
+      SELECT * FROM custom_commands WHERE server_id = ${serverId}
+      ORDER BY created_at, id LIMIT ${limit} OFFSET ${offset}
+    `,
+  });
+
+  const findAll = SqlSchema.findAll({
+    Request: Schema.String,
+    Result: CustomCommand,
+    execute: (serverId) =>
+      sql`SELECT * FROM custom_commands WHERE server_id = ${serverId} ORDER BY created_at, id`,
+  });
+
+  const countAll = SqlSchema.findOne({
+    Request: Schema.String,
+    Result: Schema.Struct({ count: Schema.Int }),
+    execute: (serverId) =>
+      sql`SELECT COUNT(*) AS count FROM custom_commands WHERE server_id = ${serverId}`,
+  });
+
+  const page = Effect.fn("CustomCommands.page")(function* (
+    serverId: string,
+    offset: number,
+    limit: number,
+  ) {
+    return yield* findPage({ serverId, offset, limit });
+  });
+
+  const all = Effect.fn("CustomCommands.all")(function* (serverId: string) {
+    return yield* findAll(serverId);
+  });
+
+  const count = Effect.fn("CustomCommands.count")(function* (serverId: string) {
+    return (yield* countAll(serverId)).count;
+  });
+
   const find = Effect.fn("CustomCommands.find")(function* (serverId: string, name: string) {
     return yield* findByKey({ serverId, nameKey: nameKey(name) });
   });
@@ -74,7 +113,7 @@ const make = Effect.gen(function* () {
     return deleted.length > 0;
   });
 
-  return { find, add, remove };
+  return { find, add, remove, page, all, count };
 });
 
 export class CustomCommands extends Context.Service<CustomCommands, Effect.Success<typeof make>>()(

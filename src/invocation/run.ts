@@ -132,7 +132,7 @@ export const runInvocation =
       const described = describeError(Cause.squash(exit.cause));
 
       yield* Effect.logError("invocation failed", exit.cause).pipe(Effect.annotateLogs({ ref }));
-      yield* input.transport.reply(unexpectedReply(bot, ref)).pipe(Effect.ignore);
+      yield* input.transport.unexpected(unexpectedReply(bot, ref)).pipe(Effect.ignore);
       yield* alert.alert({
         key: `invocation:${described.tag}`,
         ref,
