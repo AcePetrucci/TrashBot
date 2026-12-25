@@ -3,7 +3,7 @@
 Label: `wayfinder:map`
 
 Charted: 2026-12-25T12:14-03:00
-Last worked: 2026-12-25T15:17-03:00
+Last worked: 2026-12-25T15:30-03:00
 
 ## Destination
 
@@ -44,6 +44,7 @@ A build-ready spec for one TypeScript project on Effect v4 that replaces both Tr
 - [Migration and cutover](issues/13-migration-and-cutover.md): Atlas is frozen (both Heroku dynos are off), so a script in the rewrite repo migrates a fresh snapshot into Turso as soon as the data slice exists, and the go-live comes later. Fixes go forward only. Texts migrate unchanged, and the bot refreshes attachment links at send time.
 - [Dev workflow](issues/14-dev-workflow.md): `pnpm dev` stops production, runs the bot in watch mode, and starts production again on exit. The bot never migrates: `pnpm db:migrate` dumps first, and the bot refuses a schema that does not match its code. On a copy, the bot answers only Ace.
 - [Deploy pipeline and config](issues/15-deploy-and-config.md): A push to `master` checks, then deploys from GitHub Actions with a token only `master` can use; secrets live in Fly, plain config in `fly.toml`, and the `DATABASE_URL` scheme alone marks a copy. Refusals exit non-zero and Fly stops after 10 retries; the weekly dump runs in the bot, and the first deploy is the go-live.
+- [Logs and error reporting](issues/16-logs-and-errors.md): Fly's 7-day log stream only, logfmt, ids but never user text. Alerts go to a private channel, deduped on its last message; members see a generic error with a ref. Because dfx retries a fatal gateway close forever, start-up adds a pre-flight check and a 2-minute READY deadline.
 
 ## Not yet specified
 
