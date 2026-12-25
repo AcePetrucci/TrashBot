@@ -1,0 +1,49 @@
+# TrashBot Rewrite
+
+Label: `wayfinder:map`
+
+Charted: 2026-12-25T12:14-03:00
+Last worked: 2026-12-25T12:20-03:00
+
+## Destination
+
+A build-ready spec for one TypeScript project on Effect v4 that replaces both TrashBot v1 and TrashBotAPI. Every decision is locked: architecture, Discord layer, database, hosting and deploy, data migration and cutover. The build is a later effort.
+
+## Notes
+
+- **Vocabulary** is in [GLOSSARY.md](../../../GLOSSARY.md): Server, Quote, Speaker, Quote Number, Custom Command, Creator, Bot Command, Invocation (Prefix, Slash). Grilling tickets call the Skill tool for "grilling" and "domain-modeling"; research tickets for "research".
+- **Reference code:** TrashBot v1 is this repo's `master` (tag it `v1-final` before the rewrite replaces it). TrashBotAPI is `../TrashBotAPI`. Both stay readable until the cutover.
+- **Settled at charting (Ace, 2026-12-25):**
+  - Home: this repo. The rewrite goes on a branch that later replaces `master`; TrashBotAPI is archived after the cutover. `.scratch/maps/` is tracked and public; `knowledge/`, `handoffs/` and `specs/` stay private through `.git/info/exclude`.
+  - Scope: feature parity minus everything `!nh`. Known bugs get fixed, not ported.
+  - One package, one deployable, no network API: persistence is an internal Effect service.
+  - Prefix Invocation is a must; Slash stays too. So the bot holds an always-on gateway connection.
+  - No data lost: every Quote (soft-deleted ones too, they keep their Quote Numbers) and every Custom Command, also for Servers the bot left. `serverconfigs` holds only `!nh` data, so it is dropped. The migration is complete when per-Server counts match the source.
+  - Lists never use a hosted file.
+- **Criteria for every hosting and database option:**
+  - $0 per month preferred, up to about $5 allowed.
+  - Deploy on `git push`, no server to maintain.
+  - One fast step from Ace's PC to stop production and to start it again. Dev mode uses the same Discord application, so production stops while Ace develops locally.
+  - The database is easy to inspect from Ace's PC.
+- **Private data:** Quotes are friends' words. Data exports and snapshots never go under `.scratch/maps/`, which is public.
+
+## Decisions so far
+
+- [Effect v4 and Discord libraries](issues/01-effect-v4-and-discord.md): Effect v4 is stable (4.0.0, 2026-10-01; many modules still `@stability unstable`). dfx supports v4 natively; discord.js 14 needs a bridge we would own.
+- [Hosting options for an always-on bot](issues/02-hosting-options.md): Fly.io Free (about $2.19 of a $5 monthly allowance, card required) and Railway (Free $0 with tight limits, Hobby $5 flat) fit; Northflank Sandbox is a maybe. Render, Koyeb, Hetzner and Oracle are out.
+- [Database options](issues/03-database-options.md): Turso/libSQL ($0, no host disk, web dashboard) and SQLite on a volume with Litestream ($0, ties the database to the host) lead; Neon fits only with caching (sleeps after 5 min). Effect v4 drivers exist for all three, all `@stability unstable`.
+
+## Not yet specified
+
+- **Migration and cutover:** the script, dry runs against a copy, the count check, the switch-over order (stop v1, migrate, start v2), Atlas shutdown, archiving TrashBotAPI.
+- **Dev workflow:** how a local run takes over from production with the same token and hands back; an owner-only guard during dev, or none; a local database seeded from the snapshot.
+- **Deploy pipeline:** CI, where secrets live, when Slash commands get registered (on deploy, not on every start).
+- **Observability:** logs and error reporting. v1 swallows every error, so failures are invisible.
+- **Testing strategy** with Effect: test layers for Discord and persistence.
+- **Project tooling:** pnpm, tsconfig, lint and format, the Node version.
+- **The final spec document:** its shape and where it lives.
+
+## Out of scope
+
+- Everything `!nh`: commands, timer, server config.
+- New features, for example recording who added a Quote, or a web dashboard.
