@@ -6,7 +6,7 @@ Blocked by: [Atlas snapshot and data profile](04-atlas-snapshot.md), [Choose hos
 
 ## Question
 
-What are the tables (or collections) for Quotes and Custom Commands in the chosen database?
+What are the tables for Quotes and Custom Commands in Turso (libSQL, SQLite dialect)?
 
 Decide:
 

@@ -3,7 +3,7 @@
 Label: `wayfinder:map`
 
 Charted: 2026-12-25T12:14-03:00
-Last worked: 2026-12-25T12:41-03:00
+Last worked: 2026-12-25T12:58-03:00
 
 ## Destination
 
@@ -35,12 +35,13 @@ A build-ready spec for one TypeScript project on Effect v4 that replaces both Tr
 - [Atlas snapshot and data profile](issues/04-atlas-snapshot.md): Snapshot taken outside the repo; 329 Quotes and 207 Custom Commands in 6 Servers, about 117 KiB, clean against the v1 schemas. Two problems: 22 extra live Custom Command rows under duplicate names, and 10 live Custom Commands too long for v1's embed title.
 - [v1 behaviour inventory](issues/05-v1-behaviour-inventory.md): 14 Bot Commands across Prefix and Slash, and 38 bugs (B01–B38). The worst: GraphQL injection lets any member delete every Quote, and Slash commands register only on a Server join. There is no general help, and `!trash` exists only in the status text.
 - [Who may do what](issues/09-permissions.md): Any member adds and deletes Quotes and Custom Commands, as in v1. `!setStatus` goes; the status is config. Any later check lives in the bot, the same for Prefix and Slash.
+- [Choose hosting and database](issues/06-hosting-and-database.md): Fly.io Free in `iad` and Turso in `aws-us-east-1`, no volume. Backups: a weekly SQL dump that the bot posts to a private Discord channel, plus `pnpm db:dump` before every migration. The local dev bot uses the production database.
 
 ## Not yet specified
 
 - **Migration and cutover:** the script, dry runs against a copy, the count check, the switch-over order (stop v1, migrate, start v2), Atlas shutdown, archiving TrashBotAPI. 32 Custom Commands store Discord attachment URLs; signed ones expire, so they may need a re-upload or a check.
-- **Dev workflow:** how a local run takes over from production with the same token and hands back; an owner-only guard during dev, or none; a local database seeded from the snapshot.
-- **Deploy pipeline:** CI, where secrets live, when Slash commands get registered (on deploy, not on every start), where the bot's status text is set.
+- **Dev workflow:** how a local run takes over from production with the same token and hands back (`fly machine stop` / `start`); an owner-only guard during dev, or none. Settled: the local bot uses the production database, and schema changes run on a copy first.
+- **Deploy pipeline:** CI (Fly deploy through GitHub Actions), where secrets live, when Slash commands get registered (on deploy, not on every start), where the bot's status text is set, where the weekly dump job and its channel ID live.
 - **Observability:** logs and error reporting. v1 swallows every error, so failures are invisible.
 - **Testing strategy** with Effect: test layers for Discord and persistence.
 - **Project tooling:** pnpm, tsconfig, lint and format, the Node version.
