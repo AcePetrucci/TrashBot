@@ -1,4 +1,4 @@
-import type { Embed, Message } from "./Message.ts";
+import { textPlacement, type Embed, type Message } from "./Message.ts";
 
 const ATTACHMENT_LINK =
   /https?:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/attachments\/[^\s<>()"'…]+/gu;
@@ -29,13 +29,29 @@ const replaceIn = (text: string | undefined, fresh: ReadonlyMap<string, string>)
     return `${fresh.get(link) ?? link}${tail}`;
   });
 
-export const withFreshLinks = (message: Message, fresh: ReadonlyMap<string, string>) => ({
-  ...message,
-  content: replaceIn(message.content, fresh),
-  embeds: message.embeds?.map((embed) => ({
+const freshEmbed = (embed: Embed, fresh: ReadonlyMap<string, string>) => {
+  const refreshed = {
     ...embed,
     title: replaceIn(embed.title, fresh),
     description: replaceIn(embed.description, fresh),
     imageUrl: replaceIn(embed.imageUrl, fresh),
-  })),
+  };
+
+  if (refreshed.title === undefined) {
+    return refreshed;
+  }
+
+  if (refreshed.description !== undefined) {
+    return refreshed;
+  }
+
+  const { title, ...rest } = refreshed;
+
+  return { ...rest, ...textPlacement(title) };
+};
+
+export const withFreshLinks = (message: Message, fresh: ReadonlyMap<string, string>) => ({
+  ...message,
+  content: replaceIn(message.content, fresh),
+  embeds: message.embeds?.map((embed) => freshEmbed(embed, fresh)),
 });

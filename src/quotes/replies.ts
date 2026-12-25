@@ -1,13 +1,11 @@
 import type { Option } from "effect";
 import type { Bot, Member, ServerInfo } from "../invocation/Invocation.ts";
-import { embedMessage } from "../invocation/Message.ts";
+import { embedMessage, textPlacement } from "../invocation/Message.ts";
 import { errorReply, serverAuthor } from "../invocation/replies.ts";
 import { QUOTE_LIMIT } from "./limits.ts";
 import type { Quote } from "../persistence/Quotes.ts";
 
 export const REDACTED = "[REDACTED]";
-
-const TITLE_LIMIT = 256;
 
 export const quoteLine = (quote: Quote) =>
   `#${quote.number}: ${quote.deletedAt === null ? quote.text : REDACTED}`;
@@ -20,12 +18,11 @@ export const authorLine = (author: Option.Option<Member>, bot: Bot) => {
   return { name: author.value.displayName, iconUrl: author.value.avatarUrl };
 };
 
-export const quoteEmbed = (quote: Quote, author: Option.Option<Member>, bot: Bot) => {
-  const line = quoteLine(quote);
-  const placement = line.length < TITLE_LIMIT ? { title: line } : { description: line };
-
-  return { author: authorLine(author, bot), ...placement, timestamp: quote.createdAt };
-};
+export const quoteEmbed = (quote: Quote, author: Option.Option<Member>, bot: Bot) => ({
+  author: authorLine(author, bot),
+  ...textPlacement(quoteLine(quote)),
+  timestamp: quote.createdAt,
+});
 
 export const quoteReply = (quote: Quote, author: Option.Option<Member>, bot: Bot) =>
   embedMessage(quoteEmbed(quote, author, bot));

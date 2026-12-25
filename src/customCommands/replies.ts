@@ -1,5 +1,5 @@
 import type { Bot, ServerInfo } from "../invocation/Invocation.ts";
-import { embedMessage } from "../invocation/Message.ts";
+import { embedMessage, textPlacement } from "../invocation/Message.ts";
 import { errorReply, serverAuthor } from "../invocation/replies.ts";
 import { cutText } from "../invocation/text.ts";
 import type { CustomCommand } from "../persistence/CustomCommands.ts";
@@ -53,7 +53,7 @@ const commandEmbed = (command: CustomCommand, text: string, server: ServerInfo) 
     return { ...base, imageUrl: text };
   }
 
-  return { ...base, description: cut(text) };
+  return { ...base, ...textPlacement(cut(text)) };
 };
 
 export const runReply = (command: CustomCommand, text: string, server: ServerInfo) => {

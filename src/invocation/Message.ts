@@ -40,3 +40,13 @@ export interface Message {
 }
 
 export const embedMessage = (embed: Embed): Message => ({ embeds: [embed] });
+
+const TITLE_LIMIT = 256;
+
+export const textPlacement = (text: string) => {
+  if (text.length < TITLE_LIMIT) {
+    return { title: text };
+  }
+
+  return { description: text };
+};

@@ -96,7 +96,7 @@ A placeholder is `${…}` anywhere in the text, joined to other characters or no
 
 ### Custom Command embed
 
-- The author line is `Command: !name` with the Server icon. The timestamp is the creation time. The text goes in the **description** (4096 characters), so emoji, mentions, markdown and links render. This fixes B32.
+- The author line is `Command: !name` with the Server icon. The timestamp is the creation time. The text is the **title** when it is shorter than 256 characters, as in v1, else the description (4096 characters). This fixes B32. Ace, 2026-12-25, after the first real-Server checks: the description-only rule lost v1's large bold text, so v2 takes the Quote rule. Of the 161 migrated Custom Commands, 54 are one image link and 26 are one other link; of the other 81, 76 are titles and 5 are descriptions (2026-12-25). A text that an attachment link refresh makes 256 characters or longer moves to the description at send time.
 - When the whole text is one URL whose path ends in `.png`, `.jpg`, `.jpeg`, `.gif` or `.webp` (any case, query ignored), it is the embed image. This replaces v1's substring test (B31).
 - **The one exception:** a text that is one URL but not a direct image (the 16 tenor pages, the 6 YouTube links) goes out as plain content with no embed. Discord never previews a link inside an embed, so its own preview is the only way to make the GIF or video play.
 - **Cap: 4096 characters.** A Creator who left shows as `[REDACTED]`, as in v1.

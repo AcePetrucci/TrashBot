@@ -44,8 +44,24 @@ describe("!<name>", () => {
         assert.deepStrictEqual(embed, {
           author: { name: "Command: !Dance", iconUrl: ICON },
           timestamp: "1970-01-01T00:00:00.000Z",
-          description: "**moves** <@1>",
+          title: "**moves** <@1>",
         });
+      }),
+    ),
+  );
+
+  it.effect("puts a text of 256 characters or more in the description", () =>
+    run(
+      Effect.gen(function* () {
+        yield* seed("short", "y".repeat(255));
+        yield* seed("long", "y".repeat(256));
+        const short = yield* embedOf(runCommand("short"));
+        const long = yield* embedOf(runCommand("long"));
+
+        assert.strictEqual(short?.title?.length, 255);
+        assert.isUndefined(short?.description);
+        assert.strictEqual(long?.description?.length, 256);
+        assert.isUndefined(long?.title);
       }),
     ),
   );
@@ -58,6 +74,7 @@ describe("!<name>", () => {
 
         assert.strictEqual(embed?.imageUrl, "https://example.com/a/Dance.GIF?size=2");
         assert.isUndefined(embed?.description);
+        assert.isUndefined(embed?.title);
       }),
     ),
   );
@@ -94,8 +111,20 @@ describe("!<name>", () => {
         const slap = yield* embedOf(runCommand("slap", "Big John, Ann"));
         const show = yield* embedOf(runCommand("show", "https://example.com/x.png"));
 
-        assert.strictEqual(slap?.description, "Big John slaps Ann");
+        assert.strictEqual(slap?.title, "Big John slaps Ann");
         assert.strictEqual(show?.imageUrl, "https://example.com/x.png");
+      }),
+    ),
+  );
+
+  it.effect("places the filled text, not the stored text", () =>
+    run(
+      Effect.gen(function* () {
+        yield* seed("echo", "${words}");
+        const embed = yield* embedOf(runCommand("echo", "y".repeat(256)));
+
+        assert.strictEqual(embed?.description, "y".repeat(256));
+        assert.isUndefined(embed?.title);
       }),
     ),
   );
@@ -183,7 +212,7 @@ describe("!addcommand", () => {
         assert.deepStrictEqual(embed, {
           author: { name: "Command: !slap", iconUrl: ICON },
           timestamp: "1970-01-01T00:00:00.000Z",
-          description: "${who} slaps",
+          title: "${who} slaps",
           footer: "Added `!slap`",
         });
       }),

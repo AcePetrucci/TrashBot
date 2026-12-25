@@ -41,4 +41,31 @@ describe("attachment links", () => {
     assert.strictEqual(message.embeds?.[0]?.imageUrl, `${cdn}?ex=a&is=b&hm=c`);
     assert.strictEqual(message.embeds?.[0]?.description, "text");
   });
+
+  it("moves a title that a fresh link makes 256 characters or longer to the description", () => {
+    const fresh = new Map([[cdn, `${cdn}?ex=a&is=b&hm=${"c".repeat(64)}`]]);
+    const title = `${"y".repeat(200)} ${cdn}`;
+    const embed = withFreshLinks({ embeds: [{ title }] }, fresh).embeds?.[0];
+
+    assert.isBelow(title.length, 256);
+    assert.isUndefined(embed?.title);
+    assert.strictEqual(embed?.description, `${"y".repeat(200)} ${fresh.get(cdn)}`);
+  });
+
+  it("keeps a lone title that stays under 256 characters as the title", () => {
+    const fresh = new Map([[cdn, `${cdn}?ex=a`]]);
+    const embed = withFreshLinks({ embeds: [{ title: `look ${cdn}` }] }, fresh).embeds?.[0];
+
+    assert.strictEqual(embed?.title, `look ${cdn}?ex=a`);
+    assert.isUndefined(embed?.description);
+  });
+
+  it("keeps a title beside a description as the title", () => {
+    const fresh = new Map([[cdn, `${cdn}?ex=a&is=b&hm=${"c".repeat(64)}`]]);
+    const title = `${"y".repeat(200)} ${cdn}`;
+    const embed = withFreshLinks({ embeds: [{ title, description: "text" }] }, fresh).embeds?.[0];
+
+    assert.strictEqual(embed?.title, `${"y".repeat(200)} ${fresh.get(cdn)}`);
+    assert.strictEqual(embed?.description, "text");
+  });
 });

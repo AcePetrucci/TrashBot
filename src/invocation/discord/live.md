@@ -21,7 +21,10 @@ The only dfx code. Everything outside `src/invocation/discord/` talks to Discord
   for the maintenance reply or the Export file. The endpoint `POST /attachments/refresh-urls` is
   undocumented and not in dfx, so it is a raw `HttpClient` call with the bot token, answered as
   `{ refreshed_urls: [{ original, refreshed }] }`. A failure or no answer within 2 seconds sends the
-  stored link and logs a warning with the error tag only (the URLs are Custom Command text).
+  stored link and logs a warning with the error tag only (the URLs are Custom Command text). A
+  fresh link is about 100 characters longer, so a lone title that reaches 256 characters moves to
+  the description (`withFreshLinks` in `src/invocation/links.ts`); a title beside a description
+  is a heading and stays.
 - **A file post** (the weekly dump) goes through dfx's `withFiles`: the JSON body becomes the
   multipart `payload_json` and the file `files[0]`. The dump post has no text and no embed.
 - **A button click** (`fromComponent`) has no defer, because the answer is the edit itself: a page
