@@ -40,3 +40,7 @@ Resolved with Ace, 2026-12-25 (grilling).
 
 - Whether a reply shows the Server name (v1 did): [Bot Command catalogue](11-bot-command-catalogue.md). This ticket decides only where the name comes from.
 - How a Prefix message is parsed into arguments, and whether messages from bots are ignored: [Bot Command catalogue](11-bot-command-catalogue.md).
+
+### Changed later
+
+- [Bot Command catalogue](11-bot-command-catalogue.md) drops the Prefix loading message. Prefix sends only the final reply, so it has no "error after loading" path. Slash still defers.

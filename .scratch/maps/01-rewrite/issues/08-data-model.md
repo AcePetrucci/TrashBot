@@ -30,7 +30,7 @@ quotes (
   id          INTEGER PRIMARY KEY,
   server_id   TEXT NOT NULL,
   number      INTEGER NOT NULL,
-  speaker_id  TEXT NOT NULL,
+  author_id   TEXT NOT NULL,
   text        TEXT NOT NULL,
   created_at  TEXT NOT NULL,
   deleted_at  TEXT,
@@ -50,7 +50,7 @@ custom_commands (
 ```
 
 - **No `servers` table.** Each row carries `server_id`. The Server name comes from the Discord cache ([Choose the Discord layer](07-discord-layer.md)). A table that holds only IDs that Discord owns would be a second source of truth for nothing.
-- **Column names use the glossary words** (`number`, `speaker_id`, `creator_id`), not v1's `indexNum` or `authorID`. v1's `authorID` meant two different things.
+- **Column names use the glossary words** (`number`, `author_id`, `creator_id`), not v1's `indexNum` or `authorID`. v1's `authorID` meant two different things.
 - **Snowflakes are `TEXT`.** They are larger than 2^53, so a JS `number` corrupts them.
 - **Timestamps are ISO 8601 UTC `TEXT`.** They are easy to read in the Turso dashboard, which is an inspection criterion of the map, and they sort correctly as text.
 
@@ -81,7 +81,7 @@ custom_commands (
 |---|---|---|
 | quotes `guildID` | `server_id` | as stored |
 | quotes `indexNum` | `number` | as stored. Insert order is not number order. |
-| quotes `authorID` | `speaker_id` | as stored |
+| quotes `authorID` | `author_id` | as stored |
 | quotes `quote` | `text` | as stored. The 3 Quotes with whitespace at the start or end keep it. |
 | quotes `createdAt` | `created_at` | ISO 8601 UTC |
 | quotes `deleted` | `deleted_at` | `false` → `NULL`. `true` → the cutover time. v1 never stored when a Quote was deleted, so this value is an upper bound, not a made-up date. |
@@ -115,6 +115,6 @@ custom_commands (
    | **Total** | **329** | **3** | **161** |
 
    The Custom Command counts are the source's live rows minus the 22 extra duplicates. These are the 2026-12-25 numbers. The check takes them from the source at cutover, not from this table.
-2. **Row by row.** Each migrated row equals its source row in every mapped field: Server, number or name, Speaker or Creator, text and `createdAt`. A count check passes even when every text goes to the wrong field.
+2. **Row by row.** Each migrated row equals its source row in every mapped field: Server, number or name, Author or Creator, text and `createdAt`. A count check passes even when every text goes to the wrong field.
 
 The check must first fail on a copy with one field changed. Only then is its green result trusted (`measurement-discipline` in the global knowledge base).

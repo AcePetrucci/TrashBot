@@ -70,7 +70,7 @@ Every Server in the data has a `serverconfigs` row. The bot is in no Server that
 ### Anomalies
 
 - **Duplicate or missing Quote Numbers:** none. Every Server has Quote Numbers 1 to max, with no gap and no duplicate. All are positive `Int32`. One out-of-order insert exists: in Server 661100045780779048, Quote #2 was written after higher numbers (the v1 `createAtIndex` path). So the insert order does not give the Quote Number. Migrate `indexNum` as stored.
-- **`authorID` equal to `"null"` or empty:** none in Quotes and none in Custom Commands. Every `authorID` is a 17–20 digit snowflake. The data has 14 distinct Speakers and 7 distinct Creators.
+- **`authorID` equal to `"null"` or empty:** none in Quotes and none in Custom Commands. Every `authorID` is a 17–20 digit snowflake. The data has 14 distinct Authors and 7 distinct Creators.
 - **Missing or extra fields, type mismatches:** none. See Field shape.
 - **Custom Commands with `${…}` parameters:** 13, all live. By Server: 393565828974510092: 7, 661100045780779048: 3, 727567587956883620: 2, 1002076170994597929: 1. Each one has 1 or 2 distinct parameters. All 14 parameter tokens have a correct shape: `${x}` or `${x},` at the start of a word. None is unclosed. None is a media command.
 - **Custom Command names that collide with Bot Command names:** none. The check used these names: Prefix `setStatus addcommand dcommand commandlist command quote quoteratio quotelist addquote dquote nh` and Slash `command nh quote`. It found 0 exact matches, 0 case-insensitive matches and 0 names that start with `addcommand` or `dcommand`. v1 routes those prefixes to the Bot Command because it uses `startsWith`.
@@ -99,7 +99,7 @@ All the documents have all the fields, and each field has one type. Mongoose mad
 |---|---|---|---|
 | quotes | `_id` | ObjectId (329) | auto |
 | quotes | `guildID` | string (329) | String |
-| quotes | `authorID` | string (329), the Speaker | String |
+| quotes | `authorID` | string (329), the Author | String |
 | quotes | `quote` | string (329) | String |
 | quotes | `deleted` | boolean (329): 326 false, 3 true | Boolean |
 | quotes | `indexNum` | Int32 (329), the Quote Number | Number |

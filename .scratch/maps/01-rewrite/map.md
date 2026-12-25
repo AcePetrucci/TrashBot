@@ -3,7 +3,7 @@
 Label: `wayfinder:map`
 
 Charted: 2026-12-25T12:14-03:00
-Last worked: 2026-12-25T13:49-03:00
+Last worked: 2026-12-25T14:34-03:00
 
 ## Destination
 
@@ -11,7 +11,7 @@ A build-ready spec for one TypeScript project on Effect v4 that replaces both Tr
 
 ## Notes
 
-- **Vocabulary** is in [GLOSSARY.md](../../../GLOSSARY.md): Server, Quote, Speaker, Quote Number, Custom Command, Creator, Bot Command, Invocation (Prefix, Slash). Grilling tickets call the Skill tool for "grilling" and "domain-modeling"; research tickets for "research".
+- **Vocabulary** is in [GLOSSARY.md](../../../GLOSSARY.md): Server, Creator, Quote, Author, Quote Number, Custom Command, Bot Command, Invocation (Prefix, Slash). Grilling tickets call the Skill tool for "grilling" and "domain-modeling"; research tickets for "research".
 - **Reference code:** TrashBot v1 is this repo's `master` (tag it `v1-final` before the rewrite replaces it). TrashBotAPI is `../TrashBotAPI`. Both stay readable until the cutover.
 - **Settled at charting (Ace, 2026-12-25):**
   - Home: this repo. The rewrite goes on a branch that later replaces `master`; TrashBotAPI is archived after the cutover. `.scratch/maps/` is tracked and public; `knowledge/`, `handoffs/` and `specs/` stay private through `.git/info/exclude`.
@@ -39,16 +39,11 @@ A build-ready spec for one TypeScript project on Effect v4 that replaces both Tr
 - [Choose the Discord layer](issues/07-discord-layer.md): dfx directly, exact-pinned with Effect v4, gateway only, intents `Guilds`, `GuildMessages`, `MessageContent`, Server-only. Slash commands register on every start. One Invocation service owns the Discord side; handlers never import dfx ([ADR 0001](../../../docs/adr/0001-dfx-for-discord.md)).
 - [Data model](issues/08-data-model.md): The tables are `quotes` and `custom_commands`, with no Server table. Quotes are soft-deleted, except that a delete of the highest live Quote Number removes the row and frees the number. Custom Commands are hard-deleted, and their names match without case, one per Server. The migration keeps the duplicate row that v1 shows. Its check compares counts and every row.
 - [How members browse lists](issues/10-list-browsing.md): A public embed of 10 entries with ◀ ▶, plus an Export button that sends the whole list as an ephemeral `.txt`. Any member turns the pages. The buttons are stateless (the page is in the `custom_id`) and never expire.
+- [Bot Command catalogue](issues/11-bot-command-catalogue.md): Every v1 Bot Command stays with its names, plus `!delquote`, `!delcommand` and help under `!trash` / `/trash`. Replies are embeds without a Prefix loading message, `[REDACTED]` shows as in v1, and **Author** replaces Speaker (`author_id`).
 
 ## Not yet specified
 
-- **Migration and cutover:** the script, dry runs against a copy, the switch-over order (stop v1, migrate, start v2), Atlas shutdown, archiving TrashBotAPI. 32 Custom Commands store Discord attachment URLs; signed ones expire, so they may need a re-upload or a check.
-- **Dev workflow:** how a local run takes over from production with the same token and hands back (`fly machine stop` / `start`); an owner-only guard during dev, or none; how the schema is created and changed (Effect's SQL migrator on start, or a script). Settled: the local bot uses the production database, and schema changes run on a copy first.
-- **Deploy pipeline:** CI (Fly deploy through GitHub Actions), where secrets live, where the bot's status text is set, where the weekly dump job and its channel ID live. Settled: Slash commands register on every start, so the deploy has no registration step.
-- **Observability:** logs and error reporting. v1 swallows every error, so failures are invisible.
-- **Testing strategy** with Effect: test layers for the Invocation service and for persistence.
-- **Project tooling:** pnpm, tsconfig, lint and format, the Node version.
-- **The final spec document:** its shape and where it lives.
+Nothing: every patch is now a ticket.
 
 ## Out of scope
 
