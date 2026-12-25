@@ -59,13 +59,22 @@ export const deleteUsageReply = (bot: Bot) =>
 
 const quotesWord = (count: number) => (count === 1 ? "Quote" : "Quotes");
 
-export const ratioReply = (
-  member: Option.Option<Member>,
-  bot: Bot,
-  counts: { readonly author: number; readonly total: number },
-) => {
+interface RatioCounts {
+  readonly author: number;
+  readonly total: number;
+}
+
+const sharePercent = (counts: RatioCounts) => {
+  if (counts.author === 0) {
+    return "0";
+  }
+
+  return ((counts.author / counts.total) * 100).toFixed(2);
+};
+
+export const ratioReply = (member: Option.Option<Member>, bot: Bot, counts: RatioCounts) => {
   const author = authorLine(member, bot);
-  const share = ((counts.author / counts.total) * 100).toFixed(2);
+  const share = sharePercent(counts);
 
   return embedMessage({
     author,

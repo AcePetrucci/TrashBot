@@ -1,12 +1,12 @@
-import { Clock, DateTime, Duration, Effect, Option, Schedule } from "effect";
+import { Clock, Cron, DateTime, Effect, Option, Schedule } from "effect";
 import { alertOnFailure } from "../alert/alertOnFailure.ts";
 import { AppConfig } from "../config/AppConfig.ts";
 import { dump, fileName } from "../dump/Dump.ts";
 import { DiscordApi, type LastMessage } from "../invocation/Invocation.ts";
 
-export const WEEKLY = Schedule.cron("0 6 * * 1", "UTC");
+const WEEKLY_CRON = Cron.parseUnsafe("0 6 * * 1", "UTC");
 
-export const CATCH_UP_AGE = Duration.days(7);
+export const WEEKLY = Schedule.cron(WEEKLY_CRON);
 
 export const postDump = Effect.fn("postDump")(function* () {
   const config = yield* AppConfig;
@@ -23,7 +23,9 @@ const needsDump = (last: Option.Option<LastMessage>, now: number) => {
     return true;
   }
 
-  return now - Date.parse(last.value.timestamp) > Duration.toMillis(CATCH_UP_AGE);
+  const lastWeeklyRun = Cron.prev(WEEKLY_CRON, now + 1).getTime();
+
+  return Date.parse(last.value.timestamp) < lastWeeklyRun;
 };
 
 export const catchUp = Effect.gen(function* () {
@@ -34,8 +36,8 @@ export const catchUp = Effect.gen(function* () {
     return;
   }
 
-  const last = yield* api.lastMessage(config.backupChannelId);
   const now = yield* Clock.currentTimeMillis;
+  const last = yield* api.lastMessage(config.backupChannelId);
 
   if (!needsDump(last, now)) {
     return;

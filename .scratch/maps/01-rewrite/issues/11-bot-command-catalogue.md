@@ -116,7 +116,7 @@ Errors have the bot as the author line, as in v1. Each error says what went wron
 | Delete Quote, done | Server name and icon. "Deleted Quote #12." Also when the number becomes free (Ace: no extra note). |
 | Delete Quote, already deleted | Quote #12 is already deleted. |
 | Delete Quote, bad argument | Use `!dquote <number>`. Example: `!dquote 12` |
-| Ratio | Author line: the member. **Quotes**: "Ann has 12 Quotes out of 140." **Share**: "Ann has 8.57% of this Server's Quotes." Correct plurals for 0 and 1 (B10). No Quotes in the Server gives the "no Quotes yet" text (B09). |
+| Ratio | Author line: the member. **Quotes**: "Ann has 12 Quotes out of 140." **Share**: "Ann has 8.57% of this Server's Quotes." Two decimals, except a share of zero: "0%" (Ace, 2026-12-25). Correct plurals for 0 and 1 (B10). No Quotes in the Server gives the "no Quotes yet" text (B09). |
 | Missing values | Use `!slap <who>, <target>`. |
 | Unknown Custom Command (Slash) | There is no Custom Command `!dance` in this Server. |
 | Add Custom Command, done | the new embed, placeholders raw, footer "Added `!dance`" |

@@ -200,10 +200,7 @@ describe("!quoteratio", () => {
 
         assert.deepStrictEqual(embed?.author, { name: "[REDACTED]", iconUrl: bot.avatarUrl });
         assert.strictEqual(embed?.fields?.[0]?.value, "[REDACTED] has 0 Quotes out of 1.");
-        assert.strictEqual(
-          embed?.fields?.[1]?.value,
-          "[REDACTED] has 0.00% of this Server's Quotes.",
-        );
+        assert.strictEqual(embed?.fields?.[1]?.value, "[REDACTED] has 0% of this Server's Quotes.");
       }),
     ),
   );

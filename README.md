@@ -63,8 +63,8 @@ Message History. The Message Content intent must stay on in the Developer Portal
   flag on `GET /applications/@me`), gateway with the Slash registration, and a 2-minute `READY`
   deadline. A failure in any step but the registration is a refusal: it logs, alerts where it
   can, and exits 1. `fly.toml` restarts on failure 10 times, then leaves the Machine stopped.
-- **Then the weekly dump:** every Monday 06:00 UTC, and at once when the backup channel's last
-  message is older than 7 days.
+- **Then the weekly dump:** every Monday 06:00 UTC, and at once at start when the backup
+  channel's last message is older than the last Monday 06:00 UTC.
 - **Logs:** Fly's log stream only (7 days), logfmt, one line per Invocation with a ref. A member
   who hits an unexpected error sees only `Something went wrong. Try again later. (ref k3f9a)`;
   `fly logs | grep k3f9a` finds the cause. Logs and alerts never hold user text.

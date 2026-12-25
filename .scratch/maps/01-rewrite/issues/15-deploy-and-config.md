@@ -79,7 +79,7 @@ The cost is a few minutes of downtime per schema change. An "additive only" rule
 ### The weekly dump
 
 - **Inside the bot process,** on `Schedule.cron` with the zone named `UTC` (for example Monday 06:00 UTC).
-- **Catch-up at start:** the bot reads the last message in the backup channel. When it is older than 7 days, the bot dumps at once. The channel is the record, so the bot keeps no state for it. This covers a week where production was down at the cron time. The bot needs Read Message History in that channel.
+- **Catch-up at start:** the bot reads the last message in the backup channel. When it is older than the last Monday 06:00 UTC, the bot dumps at once (Ace, 2026-12-25; the first rule, "older than 7 days", missed a start seconds after a missed run). The channel is the record, so the bot keeps no state for it. This covers a week where production was down at the cron time. The bot needs Read Message History in that channel.
 - **Rejected: a Fly scheduled Machine.** It needs a second entry point, a second copy of the secrets, and a second thing to stop during dev, all for one dump a week. It also cannot be started by hand.
 - **A bot on a copy never dumps** ([Dev workflow](14-dev-workflow.md)). A dev bot on the production database dumps as production does.
 

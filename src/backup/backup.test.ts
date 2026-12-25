@@ -6,7 +6,8 @@ import { Quotes } from "../persistence/Quotes.ts";
 import { catchUp, weekly } from "./backup.ts";
 
 const MONDAY_6 = Date.parse("2026-12-28T06:00:00.000Z");
-const DAY = 24 * 60 * 60 * 1000;
+const SECOND = 1000;
+const DAY = 24 * 60 * 60 * SECOND;
 
 const posts = Effect.gen(function* () {
   const test = yield* TestDiscord;
@@ -37,20 +38,60 @@ describe("dump catch-up", () => {
     }).pipe(Effect.provide(testLayer())),
   );
 
-  it.effect("skips a last dump of 7 days or less", () =>
+  it.effect("skips when the last dump is after the last Monday 06:00", () =>
     Effect.gen(function* () {
-      yield* TestClock.setTime(MONDAY_6);
-      yield* lastBackupAt(new Date(MONDAY_6 - 7 * DAY).toISOString());
+      yield* TestClock.setTime(MONDAY_6 + 3 * DAY);
+      yield* lastBackupAt(new Date(MONDAY_6 + 5 * SECOND).toISOString());
       yield* catchUp;
 
       assert.deepStrictEqual(yield* posts, []);
     }).pipe(Effect.provide(testLayer())),
   );
 
-  it.effect("dumps when the last dump is older than 7 days", () =>
+  it.effect("dumps when the last dump is before the last Monday 06:00, however recent", () =>
+    Effect.gen(function* () {
+      yield* TestClock.setTime(MONDAY_6 + DAY);
+      yield* lastBackupAt(new Date(MONDAY_6 - DAY).toISOString());
+      yield* catchUp;
+
+      assert.strictEqual((yield* posts).length, 1);
+    }).pipe(Effect.provide(testLayer())),
+  );
+
+  it.effect("dumps on a start seconds after a missed Monday 06:00", () =>
+    Effect.gen(function* () {
+      yield* TestClock.setTime(MONDAY_6 + 10 * SECOND);
+      yield* lastBackupAt(new Date(MONDAY_6 - 7 * DAY + 20 * SECOND).toISOString());
+      yield* catchUp;
+
+      assert.strictEqual((yield* posts).length, 1);
+    }).pipe(Effect.provide(testLayer())),
+  );
+
+  it.effect("skips on a start just before Monday 06:00 after last week's dump", () =>
+    Effect.gen(function* () {
+      yield* TestClock.setTime(MONDAY_6 - 1);
+      yield* lastBackupAt(new Date(MONDAY_6 - 7 * DAY + 5 * SECOND).toISOString());
+      yield* catchUp;
+
+      assert.deepStrictEqual(yield* posts, []);
+    }).pipe(Effect.provide(testLayer())),
+  );
+
+  it.effect("skips when the last dump is at exactly the last Monday 06:00", () =>
+    Effect.gen(function* () {
+      yield* TestClock.setTime(MONDAY_6 + DAY);
+      yield* lastBackupAt(new Date(MONDAY_6).toISOString());
+      yield* catchUp;
+
+      assert.deepStrictEqual(yield* posts, []);
+    }).pipe(Effect.provide(testLayer())),
+  );
+
+  it.effect("counts a start at exactly Monday 06:00 as after that Monday's run", () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(MONDAY_6);
-      yield* lastBackupAt(new Date(MONDAY_6 - 7 * DAY - 1).toISOString());
+      yield* lastBackupAt(new Date(MONDAY_6 - 7 * DAY + 5 * SECOND).toISOString());
       yield* catchUp;
 
       assert.strictEqual((yield* posts).length, 1);
