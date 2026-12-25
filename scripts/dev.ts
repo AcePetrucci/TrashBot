@@ -67,7 +67,7 @@ const runBot = (db: "prod" | "copy") =>
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
     const env = { BOT_STATUS: DEV_STATUS, ...(yield* databaseEnv(db)) };
     const handle = yield* spawner.spawn(
-      ChildProcess.make(process.execPath, ["--watch", "--env-file=.env", "src/main.ts"], {
+      ChildProcess.make(process.execPath, ["--watch-path=src", "src/main.ts"], {
         env,
         extendEnv: true,
         stdin: "inherit",

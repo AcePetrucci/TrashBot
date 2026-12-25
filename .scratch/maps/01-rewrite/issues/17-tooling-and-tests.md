@@ -36,7 +36,7 @@ Resolved with Ace, 2026-12-25 (grilling, two rounds; every recommendation accept
 
 - **Node 26.15.1, exact,** in `package.json` `devEngines.runtime` (`onFail: "download"`). pnpm runs every script with it on Ace's PC and in CI. The `Dockerfile` uses `node:26.15.1-slim`. nvm-windows stays for other repos. An upgrade changes both files in one commit.
 - **pnpm 12.30.1** in `packageManager`. CI uses `pnpm/action-setup`, which reads it; the `Dockerfile` installs the same version.
-- **No build step.** Fly runs `node src/main.ts`. The `pnpm dev` wrapper runs `node --watch --env-file=.env src/main.ts` as its child; `--watch` follows the entry's imports, so no `tsx` or `nodemon`. Type stripping keeps lines and columns, so stack traces and error refs point at the source without source maps.
+- **No build step.** Fly runs `node src/main.ts`. The `pnpm dev` wrapper runs `node --watch-path=src src/main.ts` as its child, with the wrapper's environment, so no `tsx` or `nodemon`. On Windows, plain `--watch` restarted on a false change in `node_modules`, and `--watch-path` with `--env-file` watched the whole repo (2026-12-25). Type stripping keeps lines and columns, so stack traces and error refs point at the source without source maps.
 - **Build check:** confirm how `pnpm install --prod --frozen-lockfile` treats `devEngines.runtime` inside the image, where Node is already present. Set `runtimeOnFail` there if it downloads a second Node.
 
 ### Type check
