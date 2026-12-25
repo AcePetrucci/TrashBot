@@ -2,12 +2,12 @@ import { DateTime, Effect } from "effect";
 import type { ListName } from "../invocation/BotCommand.ts";
 import { expected } from "../invocation/expected.ts";
 import { Invocation, type ServerInfo } from "../invocation/Invocation.ts";
-import { embedMessage } from "../invocation/Message.ts";
+import { embedMessage, type EmbedField } from "../invocation/Message.ts";
 import { errorReply, serverAuthor } from "../invocation/replies.ts";
 import { CustomCommands } from "../persistence/CustomCommands.ts";
 import { Quotes } from "../persistence/Quotes.ts";
 import { listButtons } from "../invocation/buttons.ts";
-import { commandEntry, commandLine, quoteEntry, quoteLine } from "./lines.ts";
+import { commandEntry, commandField, quoteEntry, quoteField } from "./entries.ts";
 
 export const PAGE_SIZE = 10;
 
@@ -36,7 +36,7 @@ const emptyTexts: Record<ListName, string> = {
 const pageReply = (
   list: ListName,
   server: ServerInfo,
-  lines: ReadonlyArray<string>,
+  fields: ReadonlyArray<EmbedField>,
   page: number,
   pages: number,
   count: number,
@@ -44,7 +44,7 @@ const pageReply = (
   ...embedMessage({
     author: serverAuthor(server),
     title: titles[list],
-    description: lines.join("\n"),
+    fields,
     footer: `Page ${page + 1} of ${pages} · ${counted(list, count)}`,
   }),
   buttons: listButtons(list, page, pages),
@@ -67,19 +67,19 @@ const sizes = Effect.fnUntraced(function* (list: ListName, serverId: string) {
   return { rows, count: rows };
 });
 
-const quoteLines = Effect.fnUntraced(function* (serverId: string, page: number) {
+const quoteFields = Effect.fnUntraced(function* (serverId: string, page: number) {
   const invocation = yield* Invocation;
   const quotes = yield* Quotes;
   const rows = yield* quotes.page(serverId, page * PAGE_SIZE, PAGE_SIZE);
 
   return yield* Effect.forEach(
     rows,
-    (quote) => Effect.map(invocation.member(quote.authorId), (author) => quoteLine(quote, author)),
+    (quote) => Effect.map(invocation.member(quote.authorId), (author) => quoteField(quote, author)),
     { concurrency: "unbounded" },
   );
 });
 
-const commandLines = Effect.fnUntraced(function* (serverId: string, page: number) {
+const commandFields = Effect.fnUntraced(function* (serverId: string, page: number) {
   const invocation = yield* Invocation;
   const commands = yield* CustomCommands;
   const rows = yield* commands.page(serverId, page * PAGE_SIZE, PAGE_SIZE);
@@ -87,20 +87,20 @@ const commandLines = Effect.fnUntraced(function* (serverId: string, page: number
   return yield* Effect.forEach(
     rows,
     (command) =>
-      Effect.map(invocation.member(command.creatorId), (creator) => commandLine(command, creator)),
+      Effect.map(invocation.member(command.creatorId), (creator) => commandField(command, creator)),
     { concurrency: "unbounded" },
   );
 });
 
-const pageLines = (list: ListName, serverId: string, page: number) =>
-  list === "quotes" ? quoteLines(serverId, page) : commandLines(serverId, page);
+const pageFields = (list: ListName, serverId: string, page: number) =>
+  list === "quotes" ? quoteFields(serverId, page) : commandFields(serverId, page);
 
 export const showList = Effect.fn("showList")(function* (list: ListName, page: number) {
   const invocation = yield* Invocation;
   const [{ rows, count }, requested, server] = yield* Effect.all(
     [
       sizes(list, invocation.serverId),
-      pageLines(list, invocation.serverId, page),
+      pageFields(list, invocation.serverId, page),
       invocation.server,
     ],
     { concurrency: "unbounded" },
@@ -112,9 +112,9 @@ export const showList = Effect.fn("showList")(function* (list: ListName, page: n
 
   const pages = Math.ceil(rows / PAGE_SIZE);
   const shown = Math.min(page, pages - 1);
-  const lines = shown === page ? requested : yield* pageLines(list, invocation.serverId, shown);
+  const fields = shown === page ? requested : yield* pageFields(list, invocation.serverId, shown);
 
-  yield* invocation.reply(pageReply(list, server, lines, shown, pages, count));
+  yield* invocation.reply(pageReply(list, server, fields, shown, pages, count));
 });
 
 const allEntries = Effect.fnUntraced(function* (list: ListName, serverId: string) {

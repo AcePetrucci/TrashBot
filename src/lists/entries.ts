@@ -6,9 +6,9 @@ import type { Quote } from "../persistence/Quotes.ts";
 
 export const REDACTED = "[REDACTED]";
 
-const LINE_TEXT_LIMIT = 250;
+const FIELD_TEXT_LIMIT = 250;
 
-const cut = (text: string) => cutText(text, LINE_TEXT_LIMIT);
+const cut = (text: string) => cutText(text, FIELD_TEXT_LIMIT);
 
 const oneLine = (text: string) => text.replace(/\s*\n\s*/gu, " ");
 
@@ -19,16 +19,23 @@ const discordDate = (iso: string) => `<t:${Math.floor(Date.parse(iso) / 1000)}:d
 
 const isoDate = (iso: string) => iso.slice(0, 10);
 
+const fieldValue = (text: string, createdAt: string) =>
+  `${cut(oneLine(text))}\n-# ${discordDate(createdAt)}`;
+
 const quoteText = (quote: Quote) => (quote.deletedAt === null ? quote.text : REDACTED);
 
-export const quoteLine = (quote: Quote, author: Option.Option<Member>) =>
-  `#${quote.number}: ${cut(oneLine(quoteText(quote)))} — ${personName(author)} · ${discordDate(quote.createdAt)}`;
+export const quoteField = (quote: Quote, author: Option.Option<Member>) => ({
+  name: `#${quote.number} · ${personName(author)}`,
+  value: fieldValue(quoteText(quote), quote.createdAt),
+});
 
 export const quoteEntry = (quote: Quote, author: Option.Option<Member>) =>
   `#${quote.number}: ${quoteText(quote)} — ${personName(author)} · ${isoDate(quote.createdAt)}`;
 
-export const commandLine = (command: CustomCommand, creator: Option.Option<Member>) =>
-  `!${command.name}: ${cut(oneLine(command.text))} — ${personName(creator)} · ${discordDate(command.createdAt)}`;
+export const commandField = (command: CustomCommand, creator: Option.Option<Member>) => ({
+  name: `!${command.name} · ${personName(creator)}`,
+  value: fieldValue(command.text, command.createdAt),
+});
 
 export const commandEntry = (command: CustomCommand, creator: Option.Option<Member>) =>
   `!${command.name}: ${command.text} — ${personName(creator)} · ${isoDate(command.createdAt)}`;

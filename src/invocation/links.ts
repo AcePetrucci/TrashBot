@@ -11,7 +11,12 @@ const splitTrailing = (raw: string) => {
   return { link: raw.slice(0, raw.length - tail.length), tail };
 };
 
-const embedTexts = (embed: Embed) => [embed.description, embed.imageUrl, embed.title];
+const embedTexts = (embed: Embed) => [
+  embed.description,
+  embed.imageUrl,
+  embed.title,
+  ...(embed.fields ?? []).map((field) => field.value),
+];
 
 export const attachmentLinks = (message: Message) => {
   const texts = [message.content, ...(message.embeds ?? []).flatMap(embedTexts)];
@@ -22,12 +27,20 @@ export const attachmentLinks = (message: Message) => {
   return [...new Set(links.map((match) => splitTrailing(match[0]).link))];
 };
 
-const replaceIn = (text: string | undefined, fresh: ReadonlyMap<string, string>) =>
-  text?.replace(ATTACHMENT_LINK, (raw) => {
+const replaceLinks = (text: string, fresh: ReadonlyMap<string, string>) =>
+  text.replace(ATTACHMENT_LINK, (raw) => {
     const { link, tail } = splitTrailing(raw);
 
     return `${fresh.get(link) ?? link}${tail}`;
   });
+
+const replaceIn = (text: string | undefined, fresh: ReadonlyMap<string, string>) => {
+  if (text === undefined) {
+    return undefined;
+  }
+
+  return replaceLinks(text, fresh);
+};
 
 const freshEmbed = (embed: Embed, fresh: ReadonlyMap<string, string>) => {
   const refreshed = {
@@ -35,6 +48,7 @@ const freshEmbed = (embed: Embed, fresh: ReadonlyMap<string, string>) => {
     title: replaceIn(embed.title, fresh),
     description: replaceIn(embed.description, fresh),
     imageUrl: replaceIn(embed.imageUrl, fresh),
+    fields: embed.fields?.map((field) => ({ ...field, value: replaceLinks(field.value, fresh) })),
   };
 
   if (refreshed.title === undefined) {

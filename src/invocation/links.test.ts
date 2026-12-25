@@ -52,6 +52,16 @@ describe("attachment links", () => {
     assert.strictEqual(embed?.description, `${"y".repeat(200)} ${fresh.get(cdn)}`);
   });
 
+  it("finds and replaces links in field values, not in field names", () => {
+    const fresh = new Map([[cdn, `${cdn}?ex=a`]]);
+    const message = { embeds: [{ fields: [{ name: "!dance · Ann", value: `see ${cdn}` }] }] };
+
+    assert.deepStrictEqual(attachmentLinks(message), [cdn]);
+    assert.deepStrictEqual(withFreshLinks(message, fresh).embeds?.[0]?.fields, [
+      { name: "!dance · Ann", value: `see ${cdn}?ex=a` },
+    ]);
+  });
+
   it("keeps a lone title that stays under 256 characters as the title", () => {
     const fresh = new Map([[cdn, `${cdn}?ex=a`]]);
     const embed = withFreshLinks({ embeds: [{ title: `look ${cdn}` }] }, fresh).embeds?.[0];

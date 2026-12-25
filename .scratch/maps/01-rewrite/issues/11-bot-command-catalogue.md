@@ -135,8 +135,8 @@ These complete [How members browse lists](10-list-browsing.md).
 
 - The author line is the Server name and icon. This keeps v1's Server name, taken from the guild cache. The title is `Quotes` or `Custom Commands`. ◀ and ▶ are disabled on the first and the last page.
 - Footer: `Page 2 of 14 · 140 Quotes`, which counts live Quotes only.
-- Quote line: `#12: words — Ann · <t:…:d>`. A Deleted Quote: `#12: [REDACTED] — Ann · <date>`. An Author who left: `[REDACTED]` in the name.
-- Custom Command line: `!dance: text — Ann · <date>`. Both kinds cut the text at 250 characters with `…`.
+- Each entry is one embed field (Ace, 2026-12-25, after the first real-Server checks: one-line rows in the description were hard to read). Quote field: name `#12 · Ann`, value `words` then `-# <t:…:d>`. A Deleted Quote: value `[REDACTED]`. An Author who left: `[REDACTED]` in the name.
+- Custom Command field: name `!dance · Ann`, value `text` then `-# <t:…:d>`. Both kinds cut the text at 250 characters with `…`.
 - Embed dates use Discord's `<t:…:d>`, so each member sees the date in their own locale. v1 used the host's locale.
 - Empty: "This Server has no Quotes yet." / "This Server has no Custom Commands yet.", with the add hint and no buttons. This fixes B08.
 - Export: `quotes.txt` / `custom-commands.txt`. The first line is `<Server name> — Quotes — exported 2026-12-25`, then a blank line. One entry per paragraph, uncut, with ISO dates.

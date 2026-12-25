@@ -55,8 +55,12 @@ describe("!quotelist", () => {
         assert.deepStrictEqual(embed?.author, { name: "Test Server", iconUrl: ICON });
         assert.strictEqual(embed?.title, "Quotes");
         assert.strictEqual(embed?.footer, "Page 1 of 2 · 11 Quotes");
-        assert.strictEqual(embed?.description?.split("\n").length, 10);
-        assert.strictEqual(embed?.description?.split("\n")[0], "#1: quote 1 — Ann · <t:0:d>");
+        assert.isUndefined(embed?.description);
+        assert.strictEqual(embed?.fields?.length, 10);
+        assert.deepStrictEqual(embed?.fields?.[0], {
+          name: "#1 · Ann",
+          value: "quote 1\n-# <t:0:d>",
+        });
         assert.deepStrictEqual(message?.buttons, [
           { customId: "list:quotes:prev:0", label: "◀", disabled: true },
           { customId: "list:quotes:next:1", label: "▶", disabled: false },
@@ -73,7 +77,9 @@ describe("!quotelist", () => {
         const last = yield* invoke({ _tag: "List", list: "quotes", page: 1 }, "button");
         const past = yield* invoke({ _tag: "List", list: "quotes", page: 7 }, "button");
 
-        assert.strictEqual(last?.embeds?.[0]?.description, "#11: quote 11 — Ann · <t:0:d>");
+        assert.deepStrictEqual(last?.embeds?.[0]?.fields, [
+          { name: "#11 · Ann", value: "quote 11\n-# <t:0:d>" },
+        ]);
         assert.strictEqual(last?.embeds?.[0]?.footer, "Page 2 of 2 · 11 Quotes");
         assert.deepStrictEqual(
           last?.buttons?.map((button) => [button.customId, button.disabled]),
@@ -103,24 +109,21 @@ describe("!quotelist", () => {
     ),
   );
 
-  it.effect("shows Deleted Quotes and Authors who left as [REDACTED] lines", () =>
+  it.effect("shows Deleted Quotes and Authors who left as [REDACTED]", () =>
     run(
       Effect.gen(function* () {
         const quotes = yield* Quotes;
         yield* seedQuotes(["kept", "gone", "last"]);
         yield* seedQuotes(["left"], LEFT);
         yield* quotes.remove(SERVER, 2);
-        const lines = (yield* invoke({
-          _tag: "List",
-          list: "quotes",
-          page: 0,
-        }))?.embeds?.[0]?.description?.split("\n");
+        const fields = (yield* invoke({ _tag: "List", list: "quotes", page: 0 }))?.embeds?.[0]
+          ?.fields;
 
-        assert.deepStrictEqual(lines, [
-          "#1: kept — Ann · <t:0:d>",
-          "#2: [REDACTED] — Ann · <t:0:d>",
-          "#3: last — Ann · <t:0:d>",
-          "#4: left — [REDACTED] · <t:0:d>",
+        assert.deepStrictEqual(fields, [
+          { name: "#1 · Ann", value: "kept\n-# <t:0:d>" },
+          { name: "#2 · Ann", value: "[REDACTED]\n-# <t:0:d>" },
+          { name: "#3 · Ann", value: "last\n-# <t:0:d>" },
+          { name: "#4 · [REDACTED]", value: "left\n-# <t:0:d>" },
         ]);
         assert.strictEqual(
           (yield* invoke({ _tag: "List", list: "quotes", page: 0 }))?.embeds?.[0]?.footer,
@@ -160,10 +163,10 @@ describe("!quotelist", () => {
     run(
       Effect.gen(function* () {
         yield* seedQuotes(["c".repeat(250)]);
-        const line = (yield* invoke({ _tag: "List", list: "quotes", page: 0 }))?.embeds?.[0]
-          ?.description;
+        const field = (yield* invoke({ _tag: "List", list: "quotes", page: 0 }))?.embeds?.[0]
+          ?.fields?.[0];
 
-        assert.strictEqual(line, `#1: ${"c".repeat(250)} — Ann · <t:0:d>`);
+        assert.strictEqual(field?.value, `${"c".repeat(250)}\n-# <t:0:d>`);
       }),
     ),
   );
@@ -172,26 +175,27 @@ describe("!quotelist", () => {
     run(
       Effect.gen(function* () {
         yield* seedQuotes([`${"d".repeat(248)}😀${"e".repeat(10)}`]);
-        const line = (yield* invoke({ _tag: "List", list: "quotes", page: 0 }))?.embeds?.[0]
-          ?.description;
+        const field = (yield* invoke({ _tag: "List", list: "quotes", page: 0 }))?.embeds?.[0]
+          ?.fields?.[0];
 
-        assert.isTrue(line?.startsWith(`#1: ${"d".repeat(248)}… — Ann`));
+        assert.isTrue(field?.value.startsWith(`${"d".repeat(248)}…\n`));
       }),
     ),
   );
 
-  it.effect("cuts a line's text at 250 characters and keeps the Author and date", () =>
+  it.effect("cuts an entry's text at 250 characters and keeps the Author and date", () =>
     run(
       Effect.gen(function* () {
         yield* seedQuotes([`${"a".repeat(240)}\nline two ${"b".repeat(20)}`]);
-        const line = (yield* invoke({ _tag: "List", list: "quotes", page: 0 }))?.embeds?.[0]
-          ?.description;
-        const text = line?.slice("#1: ".length, line.indexOf(" — "));
+        const field = (yield* invoke({ _tag: "List", list: "quotes", page: 0 }))?.embeds?.[0]
+          ?.fields?.[0];
+        const text = field?.value.slice(0, field.value.indexOf("\n-# "));
 
+        assert.strictEqual(field?.name, "#1 · Ann");
         assert.strictEqual(text?.length, 250);
         assert.isTrue(text?.endsWith("…"));
         assert.isTrue(text?.includes(`${"a".repeat(240)} line two`));
-        assert.isTrue(line?.endsWith(" — Ann · <t:0:d>"));
+        assert.isTrue(field?.value.endsWith("\n-# <t:0:d>"));
       }),
     ),
   );
@@ -241,9 +245,9 @@ describe("!commandlist", () => {
         const embed = (yield* invoke({ _tag: "List", list: "commands", page: 0 }))?.embeds?.[0];
 
         assert.strictEqual(embed?.title, "Custom Commands");
-        assert.deepStrictEqual(embed?.description?.split("\n"), [
-          "!zeta: first — Ann · <t:1767312000:d>",
-          "!alpha: a b — [REDACTED] · <t:1767398400:d>",
+        assert.deepStrictEqual(embed?.fields, [
+          { name: "!zeta · Ann", value: "first\n-# <t:1767312000:d>" },
+          { name: "!alpha · [REDACTED]", value: "a b\n-# <t:1767398400:d>" },
         ]);
         assert.strictEqual(embed?.footer, "Page 1 of 1 · 2 Custom Commands");
       }),
