@@ -3,7 +3,7 @@
 Label: `wayfinder:map`
 
 Charted: 2026-12-25T12:14-03:00
-Last worked: 2026-12-25T13:39-03:00
+Last worked: 2026-12-25T13:49-03:00
 
 ## Destination
 
@@ -38,6 +38,7 @@ A build-ready spec for one TypeScript project on Effect v4 that replaces both Tr
 - [Choose hosting and database](issues/06-hosting-and-database.md): Fly.io Free in `iad` and Turso in `aws-us-east-1`, no volume. Backups: a weekly SQL dump that the bot posts to a private Discord channel, plus `pnpm db:dump` before every migration. The local dev bot uses the production database.
 - [Choose the Discord layer](issues/07-discord-layer.md): dfx directly, exact-pinned with Effect v4, gateway only, intents `Guilds`, `GuildMessages`, `MessageContent`, Server-only. Slash commands register on every start. One Invocation service owns the Discord side; handlers never import dfx ([ADR 0001](../../../docs/adr/0001-dfx-for-discord.md)).
 - [Data model](issues/08-data-model.md): The tables are `quotes` and `custom_commands`, with no Server table. Quotes are soft-deleted, except that a delete of the highest live Quote Number removes the row and frees the number. Custom Commands are hard-deleted, and their names match without case, one per Server. The migration keeps the duplicate row that v1 shows. Its check compares counts and every row.
+- [How members browse lists](issues/10-list-browsing.md): A public embed of 10 entries with ◀ ▶, plus an Export button that sends the whole list as an ephemeral `.txt`. Any member turns the pages. The buttons are stateless (the page is in the `custom_id`) and never expire.
 
 ## Not yet specified
 
