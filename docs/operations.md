@@ -40,6 +40,12 @@ How TrashBot runs in production, and how to change it safely. Setup is in the
   who hits an unexpected error sees only `Something went wrong. Try again later. (ref k3f9a)`;
   `fly logs | grep k3f9a` finds the cause. Logs and alerts never hold user text.
 - **Alerts** go to the alert channel, deduped on its last message (same key, under 1 hour).
+  A config refusal cannot alert, because the alert needs the config it failed to read: it shows
+  in `fly logs` only.
+- **The last error line of a crash** comes from `NodeRuntime.runMain` in Effect's default
+  format, not logfmt. Every line before it is logfmt.
+- **An unknown Slash command** (a stale registration, for example) gets no answer, so Discord
+  shows "The application did not respond". The registration on every start makes it rare.
 
 ## Deploy
 

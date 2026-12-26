@@ -27,7 +27,8 @@ The only dfx code. Everything outside `src/invocation/discord/` talks to Discord
   is a heading and stays. A description that fresh links make longer than 4096 is cut again with
   `…`. A link directly followed by `…` is treated as cut short (a list entry at 250, a Custom
   Command at 4096): it is left out of the request, so one broken link cannot fail the refresh
-  of the others, and it stays as it is.
+  of the others, and it stays as it is. Trailing punctuation after a link (`.`, `,`, `||`,
+  `*`, `]`) is not part of the link: it stays out of the request and stays in the text.
 - **A file post** (the weekly dump) goes through dfx's `withFiles`: the JSON body becomes the
   multipart `payload_json` and the file `files[0]`. The dump post has no text and no embed.
 - **A button click** (`fromComponent`) has no defer, because the answer is the edit itself: a page

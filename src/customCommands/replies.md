@@ -7,7 +7,8 @@ How a Custom Command's text becomes a reply. The texts themselves are in the cat
   `https:` URL.
 - **One URL that is not a direct image goes out as plain content with no embed,** on a run only:
   Discord previews a link in content (the tenor GIF plays, the YouTube video shows) but never
-  inside an embed. The add reply is always an embed.
+  inside an embed. The add reply is always an embed. A one-link text over 2000 characters
+  goes out as an embed too: Discord refuses message content over 2000.
 - **Other text is the embed title when it is shorter than 256 characters and has no mention,
   else the description as a `###` heading** (`textPlacement`; why:
   `src/invocation/Message.md`). Placeholder values are often mentions, so the rule applies to
