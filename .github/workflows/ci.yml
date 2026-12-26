@@ -26,7 +26,7 @@ jobs:
           pinned="v$(docker run --rm trashbot node -p 'require("./package.json").devEngines.runtime.version')"
           actual="$(docker run --rm trashbot node -v)"
           test "$actual" = "$pinned" || { echo "The image runs Node $actual; the pin is $pinned."; exit 1; }
-          others="$(docker run --rm trashbot find / -xdev \( -type f -o -type l \) -name node ! -path /usr/local/bin/node)"
+          others="$(docker run --rm trashbot find / -xdev -name node -xtype f ! -path /usr/local/bin/node)"
           test -z "$others" || { echo "A second Node in the image: $others"; exit 1; }
 
   deploy:
