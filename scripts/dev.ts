@@ -11,9 +11,7 @@ const takeOver = Effect.gen(function* () {
   const current = yield* production;
 
   if (current._tag !== "Machine") {
-    yield* Console.log(
-      "No production Machine yet (before the go-live): no takeover, no hand-back.",
-    );
+    yield* Console.log("No production Machine (check fly status): no takeover, no hand-back.");
     return null;
   }
 

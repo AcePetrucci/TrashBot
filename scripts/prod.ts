@@ -8,7 +8,7 @@ const withMachine = <E, R>(action: (id: string) => Effect.Effect<void, E, R>) =>
     const current = yield* production;
 
     if (current._tag !== "Machine") {
-      yield* Console.log("No production Machine yet (before the go-live): nothing to do.");
+      yield* Console.log("No production Machine (check fly status): nothing to do.");
       return;
     }
 

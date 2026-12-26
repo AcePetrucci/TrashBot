@@ -15,7 +15,6 @@
     "db:dump": "node --env-file=.env scripts/db.ts dump",
     "db:restore": "node --env-file=.env scripts/db.ts restore",
     "db:copy": "node --env-file=.env scripts/db.ts copy",
-    "migrate-v1": "node --env-file=.env scripts/migrate-v1/main.ts",
     "dev": "node --env-file=.env scripts/dev.ts",
     "prod:stop": "node scripts/prod.ts stop",
     "prod:start": "node scripts/prod.ts start"
@@ -30,7 +29,6 @@
     "@effect/tsgo": "0.80.0",
     "@effect/vitest": "4.2.2",
     "@types/node": "26.6.12",
-    "bson": "8.0.0",
     "lefthook": "2.3.3",
     "oxfmt": "0.84.0",
     "oxlint": "1.99.0",
