@@ -64,7 +64,7 @@ describe("!quote", () => {
 
         assert.strictEqual(short?.title?.length, 255);
         assert.isUndefined(short?.description);
-        assert.strictEqual(long?.description?.length, 256);
+        assert.strictEqual(long?.description, `### #2: ${"y".repeat(252)}`);
         assert.isUndefined(long?.title);
       }),
     ),
@@ -78,7 +78,7 @@ describe("!quote", () => {
           yield* seed([`thanks ${mention}`]);
           const embed = yield* invoke({ _tag: "QuoteByNumber", number: 1 });
 
-          assert.strictEqual(embed?.description, `#1: thanks ${mention}`);
+          assert.strictEqual(embed?.description, `### #1: thanks ${mention}`);
           assert.isUndefined(embed?.title);
         }),
       ),
@@ -109,7 +109,7 @@ describe("!quote", () => {
         yield* seed(["a"]);
         const embed = yield* invoke({ _tag: "QuoteByNumber", number: 12 });
 
-        assert.strictEqual(embed?.description, "There is no Quote #12.");
+        assert.strictEqual(embed?.title, "There is no Quote #12.");
         assert.deepStrictEqual(embed?.author, { name: bot.name, iconUrl: bot.avatarUrl });
       }),
     ),
@@ -121,7 +121,7 @@ describe("!quote", () => {
         yield* seed(["a"]);
         const embed = yield* invoke({ _tag: "QuoteSearch", words: "trash" });
 
-        assert.strictEqual(embed?.description, 'No Quote contains "trash".');
+        assert.strictEqual(embed?.title, 'No Quote contains "trash".');
       }),
     ),
   );
@@ -152,7 +152,7 @@ describe("!quote", () => {
           const embed = yield* invoke(command);
 
           assert.strictEqual(
-            embed?.description,
+            embed?.title,
             "This Server has no Quotes yet. Add one with `!addquote <words> - @author`.",
           );
         }),

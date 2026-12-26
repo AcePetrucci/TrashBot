@@ -56,7 +56,7 @@ describe("!<name>", () => {
         yield* seed("slap", "${who} slaps ${target}");
         const embed = yield* embedOf(runCommand("slap", "Big John, <@1>"));
 
-        assert.strictEqual(embed?.description, "Big John slaps <@1>");
+        assert.strictEqual(embed?.description, "### Big John slaps <@1>");
         assert.isUndefined(embed?.title);
       }),
     ),
@@ -72,7 +72,7 @@ describe("!<name>", () => {
 
         assert.strictEqual(short?.title?.length, 255);
         assert.isUndefined(short?.description);
-        assert.strictEqual(long?.description?.length, 256);
+        assert.strictEqual(long?.description, `### ${"y".repeat(256)}`);
         assert.isUndefined(long?.title);
       }),
     ),
@@ -110,7 +110,7 @@ describe("!<name>", () => {
         const message = yield* invoke(runCommand("long"));
 
         assert.isUndefined(message?.content);
-        assert.strictEqual(message?.embeds?.[0]?.description, link);
+        assert.strictEqual(message?.embeds?.[0]?.description, `### ${link}`);
       }),
     ),
   );
@@ -135,7 +135,7 @@ describe("!<name>", () => {
         yield* seed("echo", "${words}");
         const embed = yield* embedOf(runCommand("echo", "y".repeat(256)));
 
-        assert.strictEqual(embed?.description, "y".repeat(256));
+        assert.strictEqual(embed?.description, `### ${"y".repeat(256)}`);
         assert.isUndefined(embed?.title);
       }),
     ),
@@ -147,7 +147,7 @@ describe("!<name>", () => {
         yield* seed("slap", "${who} slaps ${target}");
         const embed = yield* embedOf(runCommand("slap", "Ann"));
 
-        assert.strictEqual(embed?.description, "Use `!slap <who>, <target>`.");
+        assert.strictEqual(embed?.title, "Use `!slap <who>, <target>`.");
         assert.deepStrictEqual(embed?.author, { name: bot.name, iconUrl: bot.avatarUrl });
       }),
     ),
@@ -206,10 +206,7 @@ describe("!<name>", () => {
       Effect.gen(function* () {
         const embed = yield* embedOf(runCommand("dance", "", false));
 
-        assert.strictEqual(
-          embed?.description,
-          "There is no Custom Command `!dance` in this Server.",
-        );
+        assert.strictEqual(embed?.title, "There is no Custom Command `!dance` in this Server.");
       }),
     ),
   );
@@ -253,7 +250,7 @@ describe("!addcommand", () => {
         const embed = yield* embedOf({ _tag: "CommandAdd", name: "Dance", text: "y" });
 
         assert.strictEqual(
-          embed?.description,
+          embed?.title,
           "`!Dance` already exists. To change it, delete it with `!dcommand Dance` and add it again.",
         );
       }),
@@ -266,7 +263,7 @@ describe("!addcommand", () => {
         const embed = yield* embedOf({ _tag: "CommandAdd", name, text: "x" });
 
         assert.strictEqual(
-          embed?.description,
+          embed?.title,
           "A name starts with a letter, has at most 32 characters, and has no spaces and no `!`.",
         );
       }),
@@ -289,7 +286,7 @@ describe("!addcommand", () => {
         const embed = yield* embedOf({ _tag: "CommandAdd", name, text: "x" });
 
         assert.strictEqual(
-          embed?.description,
+          embed?.title,
           `\`!${name}\` is a TrashBot command. Choose another name.`,
         );
       }),
@@ -303,11 +300,11 @@ describe("!addcommand", () => {
         const edge = yield* embedOf({ _tag: "CommandAdd", name: "x", text: "y".repeat(4097) });
 
         assert.strictEqual(
-          embed?.description,
+          embed?.title,
           "A Custom Command can have at most 4096 characters. This one has 4200.",
         );
         assert.strictEqual(
-          edge?.description,
+          edge?.title,
           "A Custom Command can have at most 4096 characters. This one has 4097.",
         );
       }),
@@ -322,8 +319,8 @@ describe("!addcommand", () => {
         const text =
           "Use `!addcommand <name> - <text>`. Example: `!addcommand dance - https://example.com/dance.gif`";
 
-        assert.strictEqual(usage?.description, text);
-        assert.strictEqual(empty?.description, text);
+        assert.strictEqual(usage?.title, text);
+        assert.strictEqual(empty?.title, text);
       }),
     ),
   );
@@ -339,7 +336,7 @@ describe("!dcommand", () => {
 
         assert.deepStrictEqual(embed, {
           author: { name: "Test Server", iconUrl: ICON },
-          description: "Deleted `!DANCE`.",
+          title: "Deleted `!DANCE`.",
         });
         assert.isFalse(yield* commands.remove(SERVER, "dance"));
       }),
@@ -351,10 +348,7 @@ describe("!dcommand", () => {
       Effect.gen(function* () {
         const embed = yield* embedOf({ _tag: "CommandDelete", name: "dance" });
 
-        assert.strictEqual(
-          embed?.description,
-          "There is no Custom Command `!dance` in this Server.",
-        );
+        assert.strictEqual(embed?.title, "There is no Custom Command `!dance` in this Server.");
       }),
     ),
   );
@@ -364,10 +358,7 @@ describe("!dcommand", () => {
       Effect.gen(function* () {
         const embed = yield* embedOf({ _tag: "Usage", of: "CommandDelete" });
 
-        assert.strictEqual(
-          embed?.description,
-          "Use `!dcommand <name>`. Example: `!dcommand dance`",
-        );
+        assert.strictEqual(embed?.title, "Use `!dcommand <name>`. Example: `!dcommand dance`");
       }),
     ),
   );

@@ -40,7 +40,7 @@ describe("runInvocation", () => {
           isInvocation,
         )(yield* input({ _tag: "QuoteRandom" }, { senderId: MEMBER }));
         const maintenance = yield* Ref.get(test.maintenance);
-        assert.strictEqual(maintenance[0]?.embeds?.[0]?.description, "TrashBot is in maintenance.");
+        assert.strictEqual(maintenance[0]?.embeds?.[0]?.title, "TrashBot is in maintenance.");
         assert.deepStrictEqual(yield* replies, []);
 
         yield* runInvocation(
@@ -108,7 +108,7 @@ describe("runInvocation", () => {
           isInvocation,
         )(yield* input({ _tag: "QuoteSearch", words: SENTINEL }, { kind: "slash" }));
 
-        const reply = (yield* replies)[0]?.embeds?.[0]?.description ?? "";
+        const reply = (yield* replies)[0]?.embeds?.[0]?.title ?? "";
         const ref = /\(ref ([a-z0-9]{5})\)$/u.exec(reply)?.[1];
         const posts = yield* Ref.get(test.posts);
         const alert = posts[0]?.message.content ?? "";

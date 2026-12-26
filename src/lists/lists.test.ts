@@ -211,7 +211,7 @@ describe("!quotelist", () => {
       Effect.gen(function* () {
         const message = yield* invoke({ _tag: "List", list, page: 0 });
 
-        assert.strictEqual(message?.embeds?.[0]?.description, text);
+        assert.strictEqual(message?.embeds?.[0]?.title, text);
         assert.isUndefined(message?.buttons);
       }),
     ),
@@ -226,7 +226,7 @@ describe("!quotelist", () => {
         yield* quotes.remove(SERVER, 2);
         const message = yield* invoke({ _tag: "List", list: "quotes", page: 0 });
 
-        assert.match(message?.embeds?.[0]?.description ?? "", /^This Server has no Quotes yet/u);
+        assert.match(message?.embeds?.[0]?.title ?? "", /^This Server has no Quotes yet/u);
         assert.isUndefined(message?.buttons);
       }),
     ),
@@ -310,7 +310,7 @@ describe("button clicks", () => {
         const message = yield* invoke({ _tag: "ListExport", list: "quotes" }, "button");
 
         assert.isTrue(message?.ephemeral);
-        assert.match(message?.embeds?.[0]?.description ?? "", /^This Server has no Quotes yet/u);
+        assert.match(message?.embeds?.[0]?.title ?? "", /^This Server has no Quotes yet/u);
       }),
     ),
   );

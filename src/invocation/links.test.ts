@@ -50,7 +50,7 @@ describe("attachment links", () => {
 
     assert.isBelow(title.length, 256);
     assert.isUndefined(embed?.title);
-    assert.strictEqual(embed?.description, `${"y".repeat(200)} ${fresh.get(cdn)}`);
+    assert.strictEqual(embed?.description, `### ${"y".repeat(200)} ${fresh.get(cdn)}`);
   });
 
   it("leaves out a link that a cut ended, and keeps it as it is", () => {
@@ -74,6 +74,14 @@ describe("attachment links", () => {
     assert.strictEqual(embed?.description?.length, 4096);
     assert.isTrue(embed?.description?.startsWith(`${fresh.get(cdn)} y`));
     assert.isTrue(embed?.description?.endsWith("y…"));
+  });
+
+  it("refreshes a link inside a heading description and keeps the heading", () => {
+    const fresh = new Map([[cdn, `${cdn}?ex=a`]]);
+    const embed = withFreshLinks({ embeds: [{ description: `### see ${cdn}` }] }, fresh)
+      .embeds?.[0];
+
+    assert.strictEqual(embed?.description, `### see ${cdn}?ex=a`);
   });
 
   it("finds and replaces links in field values, not in field names", () => {

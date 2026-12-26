@@ -72,11 +72,11 @@ describe("!addquote", () => {
         const fits = yield* invoke({ _tag: "QuoteAdd", words: "x".repeat(4000), authorId: ANN });
 
         assert.strictEqual(
-          embed?.description,
+          embed?.title,
           "A Quote can have at most 4000 characters. This one has 4123.",
         );
         assert.strictEqual(
-          over?.description,
+          over?.title,
           "A Quote can have at most 4000 characters. This one has 4001.",
         );
         assert.strictEqual(fits?.footer, "Added Quote #1");
@@ -91,7 +91,7 @@ describe("!addquote", () => {
         const quotes = yield* Quotes;
         const embed = yield* invoke({ _tag: "QuoteAdd", words: "", authorId: ANN });
 
-        assert.match(embed?.description ?? "", /^Use `!addquote/u);
+        assert.match(embed?.title ?? "", /^Use `!addquote/u);
         assert.strictEqual(yield* quotes.liveCount(SERVER), 0);
       }),
     ),
@@ -103,7 +103,7 @@ describe("!addquote", () => {
         const embed = yield* invoke({ _tag: "Usage", of: "QuoteAdd" });
 
         assert.strictEqual(
-          embed?.description,
+          embed?.title,
           "Use `!addquote <words> - @author`. Example: `!addquote This bot is truly trash - @Ann`",
         );
         assert.deepStrictEqual(embed?.author, { name: bot.name, iconUrl: bot.avatarUrl });
@@ -121,8 +121,8 @@ describe("!dquote", () => {
         const removed = yield* invoke({ _tag: "QuoteDelete", number: 3 });
         const author = { name: server.name, iconUrl: "https://cdn.example/server.png" };
 
-        assert.deepStrictEqual(soft, { author, description: "Deleted Quote #2." });
-        assert.deepStrictEqual(removed, { author, description: "Deleted Quote #3." });
+        assert.deepStrictEqual(soft, { author, title: "Deleted Quote #2." });
+        assert.deepStrictEqual(removed, { author, title: "Deleted Quote #3." });
       }),
     ),
   );
@@ -134,7 +134,7 @@ describe("!dquote", () => {
         yield* invoke({ _tag: "QuoteDelete", number: 1 });
         const embed = yield* invoke({ _tag: "QuoteDelete", number: 1 });
 
-        assert.strictEqual(embed?.description, "Quote #1 is already deleted.");
+        assert.strictEqual(embed?.title, "Quote #1 is already deleted.");
       }),
     ),
   );
@@ -144,7 +144,7 @@ describe("!dquote", () => {
       Effect.gen(function* () {
         const embed = yield* invoke({ _tag: "QuoteDelete", number: 12 });
 
-        assert.strictEqual(embed?.description, "There is no Quote #12.");
+        assert.strictEqual(embed?.title, "There is no Quote #12.");
       }),
     ),
   );
@@ -154,7 +154,7 @@ describe("!dquote", () => {
       Effect.gen(function* () {
         const embed = yield* invoke({ _tag: "Usage", of: "QuoteDelete" });
 
-        assert.strictEqual(embed?.description, "Use `!dquote <number>`. Example: `!dquote 12`");
+        assert.strictEqual(embed?.title, "Use `!dquote <number>`. Example: `!dquote 12`");
       }),
     ),
   );
@@ -214,7 +214,7 @@ describe("!quoteratio", () => {
         const embed = yield* invoke({ _tag: "QuoteRatio", memberId: null });
 
         assert.strictEqual(
-          embed?.description,
+          embed?.title,
           "This Server has no Quotes yet. Add one with `!addquote <words> - @author`.",
         );
       }),

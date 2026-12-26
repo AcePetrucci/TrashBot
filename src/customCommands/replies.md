@@ -9,10 +9,12 @@ How a Custom Command's text becomes a reply. The texts themselves are in the cat
   Discord previews a link in content (the tenor GIF plays, the YouTube video shows) but never
   inside an embed. The add reply is always an embed.
 - **Other text is the embed title when it is shorter than 256 characters and has no mention,
-  else the description** (`textPlacement`; why: `src/invocation/Message.md`). Placeholder
-  values are often mentions, so the rule applies to the filled text.
+  else the description as a `###` heading** (`textPlacement`; why:
+  `src/invocation/Message.md`). Placeholder values are often mentions, so the rule applies to
+  the filled text.
 - **The rule applies to the filled text,** after the placeholders take their values, and a
-  filled text over 4096 characters is cut to 4096 with `…`.
+  filled text over 4096 characters is cut to 4096 with `…`. The heading prefix can cut a text
+  near 4096 a little more at display (`src/invocation/Message.md`).
 - **Attachment links are refreshed in the Invocation service at send time,** not here: the
   stored text never changes. A fresh link adds about 100 characters, so a title that reaches 256
   characters after the refresh moves to the description there (`withFreshLinks`).

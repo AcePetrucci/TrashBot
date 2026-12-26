@@ -1,3 +1,5 @@
+import { cutText } from "./text.ts";
+
 export const EMBED_COLOR = 0xec407a;
 
 export interface EmbedAuthor {
@@ -46,13 +48,24 @@ export const DESCRIPTION_LIMIT = 4096;
 
 const MENTION = /<@[!&]?\d+>|<#\d+>/u;
 
+const headingLine = (line: string) => {
+  if (line.trim() === "") {
+    return line;
+  }
+
+  return `### ${line}`;
+};
+
+const heading = (text: string) =>
+  cutText(text.split("\n").map(headingLine).join("\n"), DESCRIPTION_LIMIT);
+
 export const textPlacement = (text: string) => {
   if (MENTION.test(text)) {
-    return { description: text };
+    return { description: heading(text) };
   }
 
   if (text.length >= TITLE_LIMIT) {
-    return { description: text };
+    return { description: heading(text) };
   }
 
   return { title: text };

@@ -103,7 +103,7 @@ export const tooLongReply = (bot: Bot, length: number) =>
   );
 
 export const deletedReply = (server: ServerInfo, name: string) =>
-  embedMessage({ author: serverAuthor(server), description: `Deleted \`!${name}\`.` });
+  embedMessage({ author: serverAuthor(server), ...textPlacement(`Deleted \`!${name}\`.`) });
 
 export const deleteUsageReply = (bot: Bot) =>
   errorReply(bot, "Use `!dcommand <name>`. Example: `!dcommand dance`");

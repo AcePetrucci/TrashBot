@@ -49,7 +49,7 @@ export const tooLongReply = (bot: Bot, length: number) =>
   errorReply(bot, `A Quote can have at most ${QUOTE_LIMIT} characters. This one has ${length}.`);
 
 export const deletedReply = (server: ServerInfo, number: number) =>
-  embedMessage({ author: serverAuthor(server), description: `Deleted Quote #${number}.` });
+  embedMessage({ author: serverAuthor(server), ...textPlacement(`Deleted Quote #${number}.`) });
 
 export const alreadyDeletedReply = (bot: Bot, number: number) =>
   errorReply(bot, `Quote #${number} is already deleted.`);

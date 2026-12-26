@@ -86,20 +86,21 @@ A placeholder is `${…}` anywhere in the text, joined to other characters or no
 - **Every bot message uses `allowed_mentions: none`.** A stored `<@id>` shows as a mention and pings nobody, and `@everyone` never fires.
 - **All replies are public**, on both Invocations, as in v1.
 - **Every reply is an embed**, colour `0xec407a`, except the one case under "Custom Command embed".
+- **Every embed text takes one placement rule** (`textPlacement`): the title when it is shorter than 256 characters and has no mention, else the description. A description is a `###` heading on every line that is not blank (Ace, 2026-12-25: a plain description is hard to read). Quotes, Custom Commands, the delete replies and every usage, error, empty-list and maintenance text use it.
 
 ### Quote embed
 
 - The author line is the Author's Server name and avatar. The text is `#12: words`. The timestamp is when the Quote was saved.
-- The text is the title when it is shorter than 256 characters and has no mention, else the description. This fixes B01, where 256 put it in both. A title shows a mention raw (Ace's real-Server check, 2026-12-25).
-- **Cap: 4000 characters** of words. Today v1 has no cap: a Slash Quote over 4096 is saved, then Discord rejects the embed, and the member sees "Could not add quote" (a new bug, **B39**). The rejected option was a 240 cap with the title always.
+- The text is the title when it is shorter than 256 characters and has no mention, else the description, as a heading. This fixes B01, where 256 put it in both. A title shows a mention raw (Ace's real-Server check, 2026-12-25).
+- **Cap: 4000 characters** of words (a Quote with many lines near the cap shows cut under the `###` heading; accepted, 2026-12-25). Today v1 has no cap: a Slash Quote over 4096 is saved, then Discord rejects the embed, and the member sees "Could not add quote" (a new bug, **B39**). The rejected option was a 240 cap with the title always.
 - **`[REDACTED]` exactly as in v1** (Ace): an Author who left shows as `[REDACTED]` with the bot avatar, and a Deleted Quote's text shows as `#12: [REDACTED]`. Each is independent of the other. The bot fetches the member only. Rejected: the user's global name for an Author who left.
 
 ### Custom Command embed
 
-- The author line is `Command: !name` with the Server icon. The timestamp is the creation time. The text is the **title** when it is shorter than 256 characters and has no user, role or channel mention, as in v1, else the description (4096 characters). A title shows a mention as raw `<@…>` (Ace's real-Server check, 2026-12-25: 1 Custom Command and 6 live Quotes have one). This fixes B32. Ace, 2026-12-25, after the first real-Server checks: the description-only rule lost v1's large bold text, so v2 takes the Quote rule. Of the 161 migrated Custom Commands, 54 are one image link and 26 are one other link; of the other 81, 76 are titles and 5 are descriptions (2026-12-25). A text that an attachment link refresh makes 256 characters or longer moves to the description at send time.
+- The author line is `Command: !name` with the Server icon. The timestamp is the creation time. The text is the **title** when it is shorter than 256 characters and has no user, role or channel mention, as in v1, else the description (4096 characters), as a heading. A title shows a mention as raw `<@…>` (Ace's real-Server check, 2026-12-25: 1 Custom Command and 6 live Quotes have one). This fixes B32. Ace, 2026-12-25, after the first real-Server checks: the description-only rule lost v1's large bold text, so v2 takes the Quote rule. Of the 161 migrated Custom Commands, 54 are one image link and 26 are one other link; of the other 81, 76 are titles and 5 are descriptions (2026-12-25). A text that an attachment link refresh makes 256 characters or longer moves to the description at send time.
 - When the whole text is one URL whose path ends in `.png`, `.jpg`, `.jpeg`, `.gif` or `.webp` (any case, query ignored), it is the embed image. This replaces v1's substring test (B31).
 - **The one exception:** a text that is one URL but not a direct image (the 16 tenor pages, the 6 YouTube links) goes out as plain content with no embed. Discord never previews a link inside an embed, so its own preview is the only way to make the GIF or video play.
-- **Cap: 4096 characters.** A Creator who left shows as `[REDACTED]`, as in v1.
+- **Cap: 4096 characters.** The `###` heading adds 4 characters a line, so a text near the cap shows cut (accepted, 2026-12-25: the longest stored text has 711). A Creator who left shows as `[REDACTED]`, as in v1.
 - **Rejected: plain content for every Custom Command** (Claude's recommendation). Ace prefers embeds.
 
 ### Texts
