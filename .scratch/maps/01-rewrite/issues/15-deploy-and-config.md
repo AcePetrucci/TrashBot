@@ -16,7 +16,7 @@ How does a `git push` become a running bot on Fly.io, and where does its config 
 
 ## Answer
 
-**Verdict:** A push to `master` runs the checks and then `flyctl deploy --remote-only` from GitHub Actions. The deploy token sits in a GitHub Environment that only `master` can use. Secrets live in Fly. Plain config lives in `fly.toml`, with no mode flag. The bot refuses bad config or a wrong schema with a non-zero exit, and Fly gives up after 10 retries. The weekly dump runs inside the bot. The first deploy is the go-live. Grilled with Ace, 2026-12-25.
+**Verdict:** A push to `master` runs the checks and then `flyctl deploy --local-only` from GitHub Actions (the runner's Docker builds the image; see "One workflow"). The deploy token sits in a GitHub Environment that only `master` can use. Secrets live in Fly. Plain config lives in `fly.toml`, with no mode flag. The bot refuses bad config or a wrong schema with a non-zero exit, and Fly gives up after 10 retries. The weekly dump runs inside the bot. The first deploy is the go-live. Grilled with Ace, 2026-12-25.
 
 ### Facts checked 2026-12-25
 
@@ -39,7 +39,7 @@ Effect 4.2.2 (published tarball, `src/`):
 
 ### Pipeline
 
-- **One workflow.** A `check` job runs on every push to every branch. A `deploy` job has `needs: check`, runs only on `master` (and on `workflow_dispatch`), and runs `flyctl deploy --remote-only`. A red check blocks the deploy. [Project tooling and tests](17-tooling-and-tests.md) decides what `check` runs.
+- **One workflow.** A `check` job runs on every push to every branch. An `image` job builds the `Dockerfile` on every push and checks its Node. A `deploy` job has `needs: [check, image]`, runs only on `master` (and on `workflow_dispatch`), and runs `flyctl deploy --local-only`: the runner's Docker builds the image. Since 2026-12-25, because Fly's Depot builder refused every build for this account with a 422 and no reason, while every account, CLI and network check passed. A red check blocks the deploy. [Project tooling and tests](17-tooling-and-tests.md) decides what `check` runs.
 - **Only the rewrite branch has the workflow file,** so a push to v1's `master` before the replacement deploys nothing.
 - **No schema check in CI.** CI holds no database token. The bot checks the schema at start.
 - **Our own multi-stage `Dockerfile`** pins the Node version and uses pnpm. Fly's generator targets frameworks. [Project tooling and tests](17-tooling-and-tests.md) decides how TypeScript runs inside it.

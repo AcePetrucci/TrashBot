@@ -72,9 +72,12 @@ Message History. The Message Content intent must stay on in the Developer Portal
 
 ## Deploy
 
-A push to any branch runs `pnpm check` in GitHub Actions. A push to `master` (or a manual run on
-`master`) then runs `flyctl deploy --remote-only --ha=false` with the `Dockerfile`. The deploy
-token `FLY_API_TOKEN` lives in the GitHub Environment `production`, limited to `master`; if it
+A push to any branch runs `pnpm check` in GitHub Actions, and the job `image` builds the
+`Dockerfile` and checks that the image runs the pinned Node and holds no second Node. A push to
+`master` (or a manual run on `master`) then runs `flyctl deploy --local-only --ha=false`: the
+runner's Docker builds the image, so no Fly builder takes part. Fly's Depot builder refused
+every build for this account (2026-12-25). The deploy token `FLY_API_TOKEN` lives in the
+GitHub Environment `production`, limited to `master`; if it
 leaks, run `fly tokens revoke`. CI holds no database token. Dumps never go to GitHub.
 
 A deploy updates a stopped Machine and leaves it stopped; so does `fly secrets set`.
@@ -114,14 +117,15 @@ Before the go-live:
 4. In GitHub, the Environment `production` with the deployment-branch rule `master` only, and
    `FLY_API_TOKEN` from `fly tokens create deploy`.
 5. Push the tag `v1-final`.
-6. `flyctl deploy --build-only --remote-only`: it builds the image without a Machine. Check that
-   `pnpm install --prod` does not download a second Node inside the image; if it does, set
-   `runtimeOnFail` there.
+6. Nothing to run: the job `image` on the push of step 9 builds the image and fails if
+   `pnpm install --prod` put a second Node in it. If it fails, set `runtimeOnFail` in the
+   `Dockerfile`'s install.
 7. `pnpm outdated`, and Node's security releases.
 8. Delete both Heroku apps and the Atlas cluster. This must come before the rewrite reaches
    `master`: Heroku deploys every push to `master`.
 
-9. Push `rewrite` to GitHub and check that its run has only the `check` job, and that it is green.
+9. Push `rewrite` to GitHub and check that its run has the jobs `check` and `image`, both green,
+   and that `deploy` is skipped.
 
 The go-live:
 
