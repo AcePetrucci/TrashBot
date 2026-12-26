@@ -57,10 +57,13 @@ A push to `master` (or a manual run on `master`) then runs
 takes part. Fly's Depot builder refused every build for this account (2026-12-25).
 
 The deploy token `FLY_API_TOKEN` lives in the GitHub Environment `production`, limited to
-`master`. It expires on 2027-12-25 (one year,
-`fly tokens create deploy -a trashbot -n github-actions -x 8760h`); after that the deploy job
-fails red, and a new token goes into the same Environment secret. If it leaks, run
-`fly tokens revoke`. CI holds no database token. Dumps never go to GitHub.
+`master`. It can deploy only the app `trashbot`, and it expires on 2046-12-21: flyctl's
+default of 20 years, the longest it offers. A token that leaks can ship code that reads every
+runtime secret, so revoke it at once with `fly tokens revoke <id>` (`fly tokens list -a
+trashbot` shows the ids), then create a new one with
+`fly tokens create deploy -a trashbot -n github-actions` and pipe it into
+`gh secret set FLY_API_TOKEN --env production`. CI holds no database token. Dumps never go to
+GitHub.
 
 The secrets `DISCORD_TOKEN`, `DATABASE_URL` and `DATABASE_AUTH_TOKEN` live in Fly. Fly's
 `DATABASE_AUTH_TOKEN` is its own Turso token, with no copy on the PC: to rotate it, create a new
