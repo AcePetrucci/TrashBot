@@ -5,8 +5,7 @@ A Discord Server bot I made for me and my friends, but even so, written like a r
 It keeps each Server's Quotes and the Custom Commands its members make, and answers both the
 Prefix form (`!quote`) and the Slash form (`/quote`). `!trash` or `/trash` shows the help.
 
-Version 2 is a rewrite in TypeScript on Effect v4 and dfx. It no longer consumes the
-[TrashBotAPI](https://github.com/AcePetrucci/TrashBotAPI): the bot runs as one process on one
+Version 2 is a rewrite in TypeScript on Effect v4 and dfx. The bot runs as one process on one
 Fly.io Machine (`iad`), next to its Turso database (`aws-us-east-1`). The words this project
 uses are in [GLOSSARY.md](GLOSSARY.md), and the decisions behind it are in
 [docs/adr/](docs/adr/).
