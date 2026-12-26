@@ -77,8 +77,10 @@ A push to any branch runs `pnpm check` in GitHub Actions, and the job `image` bu
 `master` (or a manual run on `master`) then runs `flyctl deploy --local-only --ha=false`: the
 runner's Docker builds the image, so no Fly builder takes part. Fly's Depot builder refused
 every build for this account (2026-12-25). The deploy token `FLY_API_TOKEN` lives in the
-GitHub Environment `production`, limited to `master`; if it
-leaks, run `fly tokens revoke`. CI holds no database token. Dumps never go to GitHub.
+GitHub Environment `production`, limited to `master`. It expires on 2027-12-25 (one year,
+`fly tokens create deploy -a trashbot -n github-actions -x 8760h`); after that the deploy job
+fails red, and a new token goes into the same Environment secret. If it leaks, run
+`fly tokens revoke`. CI holds no database token. Dumps never go to GitHub.
 
 A deploy updates a stopped Machine and leaves it stopped; so does `fly secrets set`.
 
